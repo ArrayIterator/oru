@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ORU — 変わらないリズム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101312; --paper:#f7f6f2; --white:#fff; --muted:#68706b;
+  --line:#dcdcd4; --accent:#b3382c; --fuji:#315d74; --grass:#5c7a3a;
+  --dark:#0d100f; --dark2:#161a18;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#eceee9;--paper:#101312;--white:#191d1b;--muted:#a3aaa4;--line:#2b302d}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.75;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;min-height:44px}
+a{color:inherit}
+.serif{font-family:"Noto Serif JP",serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* ---------- HERO ---------- */
+/* main feature thumbnail: the personnel group photo, shown whole on its white ground */
+.hero{background:#fff}
+.hero-photo{max-width:1280px;margin:0 auto}
+.hero-photo img{width:100%;height:auto}
+.hero-bar{background:var(--dark);color:#fff}
+.hero-inner{width:100%;max-width:1120px;margin:0 auto;padding:26px 20px 40px;
+  display:flex;flex-wrap:nowrap;gap:20px 44px;align-items:flex-end;justify-content:space-between}
+.hero-title{flex:1 1 auto;min-width:0}
+.hero-break{display:none}
+.hero h1{font-family:"Noto Serif JP",serif;font-weight:900;margin:0;
+  font-size:clamp(36px,7vw,72px);line-height:1.15;letter-spacing:.04em}
+.hero .romaji{letter-spacing:.5em;font-size:clamp(11px,2.4vw,15px);margin:12px 0 4px}
+.hero .album{opacity:.92;font-size:14px;margin:0}
+.hero-side{display:flex;flex-direction:column;gap:18px;align-items:stretch;
+  flex:1 1 300px;max-width:560px}
+.vertical{writing-mode:vertical-rl;letter-spacing:.42em;font-size:13px;
+  font-family:"Noto Serif JP",serif;opacity:.85;align-self:flex-end}
+.hero-actions{display:flex;gap:12px;align-items:center;width:100%}
+.play-main{display:flex;flex:1 0 auto;justify-content:center;align-items:center;gap:16px;border:0;border-radius:999px;
+  background:#fff;color:#101312;padding:14px 40px 14px 16px;min-height:72px;
+  font-size:19px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.play-main .disc{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:19px;flex:none}
+.ghost{display:inline-flex;align-items:center;min-height:44px;padding:10px 22px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.75);color:#fff;text-decoration:none;letter-spacing:.12em;font-size:13px;
+  background:rgba(10,16,15,.25);backdrop-filter:blur(4px)}
+.top-nav{max-width:1120px;margin:0 auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;
+  gap:12px 20px;align-items:center;justify-content:space-between}
+.nav-links{display:flex;flex-wrap:wrap;gap:6px}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;
+  color:#fff;text-decoration:none;letter-spacing:.12em;font-size:13px;font-weight:700}
+.nav-links a:hover{background:rgba(255,255,255,.14)}
+.lang-switch{display:inline-grid;grid-template-columns:repeat(3,1fr);flex:0 0 auto;
+  border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:3px;gap:2px}
+.lang-switch button{border:0;background:transparent;color:#fff;border-radius:999px;
+  min-width:56px;padding:6px 0;text-align:center;text-indent:.14em;
+  font-size:12px;font-weight:900;letter-spacing:.14em}
+.lang-switch button[aria-pressed="true"]{background:#fff;color:#101312}
+html[lang="en"] .sec-head h2,html[lang="id"] .sec-head h2{letter-spacing:.03em}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- SECTIONS ---------- */
+section{padding:72px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:18px;border-bottom:2px solid var(--ink);
+  padding-bottom:14px;margin-bottom:34px}
+.sec-head h2{font-family:"Noto Serif JP",serif;font-size:clamp(30px,6vw,44px);margin:0;letter-spacing:.14em}
+.sec-head span{letter-spacing:.42em;font-size:11px;color:var(--muted);font-weight:700}
+.sec-head .no{margin-left:auto;color:var(--accent);font-weight:900;letter-spacing:.2em}
+
+/* song */
+.song{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:44px;align-items:start}
+.cover{border-radius:6px;box-shadow:0 24px 60px rgba(10,20,16,.28);width:100%}
+.cover-cap{font-size:12px;color:var(--muted);letter-spacing:.18em;margin-top:12px;text-align:center}
+.song-thumb{margin:30px 0 0}
+.song-thumb button{display:block;width:100%;padding:0;border:1px solid var(--line);
+  border-radius:6px;overflow:hidden;background:#fff}
+.song-thumb img{width:100%}
+.song h3{font-family:"Noto Serif JP",serif;font-size:clamp(34px,6vw,54px);margin:0;line-height:1.25}
+.song .sub{letter-spacing:.44em;color:var(--muted);font-size:12px;margin:8px 0 20px;font-weight:700}
+.theme{font-size:16px;margin:0 0 8px}
+.theme-id{color:var(--muted);font-size:14px;margin:0 0 28px}
+.player{background:var(--dark);color:#f2f3ef;border-radius:14px;padding:20px 22px}
+.player-row{display:flex;align-items:center;gap:16px}
+#playBtn{width:58px;height:58px;flex:none;border-radius:50%;border:0;background:var(--accent);
+  color:#fff;font-size:20px;display:grid;place-items:center}
+.player .t{font-weight:700;letter-spacing:.06em;line-height:1.4}
+.player .a{font-size:12px;opacity:.72;letter-spacing:.24em}
+.player .time{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;opacity:.85;white-space:nowrap}
+#seek{width:100%;margin:18px 0 2px;accent-color:var(--accent);height:36px;cursor:pointer}
+.meta{margin:28px 0 0;border-top:1px solid var(--line)}
+.meta div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.meta dt{color:var(--muted);letter-spacing:.22em;font-size:12px;font-weight:700;padding-top:2px}
+.meta dd{margin:0;font-weight:500}
+
+/* lyrics */
+.lyrics{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:34px clamp(20px,5vw,52px)}
+.lyrics p{font-family:"Noto Serif JP",serif;font-size:16.5px;line-height:2.15;margin:0 0 1.6em;white-space:pre-line}
+.lyrics p:last-child{margin-bottom:0}
+.lyrics .hook{color:var(--accent);font-weight:700}
+.lyrics .part{display:block;font-family:"Noto Sans JP",system-ui,sans-serif;font-size:11px;
+  font-weight:700;letter-spacing:.3em;color:var(--muted);margin-bottom:.35em}
+
+/* album / playlist */
+.album-head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:30px}
+.album-head h3{font-family:"Noto Serif JP",serif;font-size:clamp(32px,6vw,48px);margin:0;line-height:1.25}
+.album-head .romaji{letter-spacing:.44em;color:var(--muted);font-size:12px;margin:6px 0 0;font-weight:700}
+.album-head .desc{color:var(--muted);font-size:14px;margin:10px 0 0;max-width:560px}
+.yt-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 26px;border-radius:999px;
+  background:var(--accent);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.1em;font-size:14px;white-space:nowrap}
+.tracks{border-top:1px solid var(--line)}
+.track{display:grid;grid-template-columns:40px 124px 1fr auto;gap:18px;align-items:center;
+  padding:16px 4px;border-bottom:1px solid var(--line)}
+.track .no{font-weight:900;color:var(--accent);letter-spacing:.14em;text-align:center}
+.track .thumb{width:124px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.track .thumb-pending{width:124px;aspect-ratio:16/9;border-radius:6px;border:1px dashed var(--line);
+  display:grid;place-items:center;color:var(--muted);font-size:12px;letter-spacing:.3em;font-weight:700;background:var(--white)}
+.track .t-title{font-family:"Noto Serif JP",serif;font-size:20px;font-weight:700;line-height:1.4}
+.track .t-romaji{letter-spacing:.3em;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.track .t-featured{display:inline-block;vertical-align:middle;margin-left:10px;padding:3px 10px;
+  border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;
+  font-family:"Noto Sans JP",system-ui,sans-serif;font-size:10px;font-weight:900;
+  letter-spacing:.22em;line-height:1.6;white-space:nowrap}
+.track .t-pending{font-size:12.5px;color:var(--muted);margin-top:6px}
+.track .t-bar{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden;display:none}
+.track.playing .t-bar,.track.paused .t-bar{display:block}
+.track .t-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.track .t-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:112px}
+.track .t-dur{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
+.track-play{width:52px;height:52px;border-radius:50%;border:0;background:var(--dark);color:#fff;
+  font-size:17px;display:grid;place-items:center;text-decoration:none;flex:none}
+.track .thumb-link{display:block;border-radius:6px}
+.track .t-title a{text-decoration:none}
+.track .t-yt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:999px;
+  background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:.08em;white-space:nowrap}
+.track.playing .track-play{background:var(--accent)}
+.album-note{font-size:13px;color:var(--muted);margin:18px 2px 0}
+
+/* members */
+.group-photo{margin:0 0 40px}
+.group-photo button{display:block;width:100%;padding:0;border:1px solid var(--line);
+  border-radius:10px;overflow:hidden;background:#fff;text-align:left}
+.group-photo img{width:100%}
+.group-photo figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;
+  align-items:baseline;margin-top:12px}
+.group-photo .g-title{font-family:"Noto Serif JP",serif;font-size:19px;font-weight:700;letter-spacing:.14em}
+.group-photo .g-names{font-size:12px;color:var(--muted);letter-spacing:.18em;font-weight:700}
+.member-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.member-tabs button{border:1px solid var(--line);background:var(--white);color:var(--ink);
+  border-radius:999px;padding:9px 22px;letter-spacing:.28em;font-weight:700;font-size:13px}
+.member-tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.member{display:grid;grid-template-columns:1.55fr 1fr;gap:40px;align-items:start}
+.sheet{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
+  padding:0;width:100%;text-align:left}
+.sheet img{width:100%}
+.sheet-hint{font-size:12px;color:var(--muted);letter-spacing:.16em;margin-top:10px}
+.member-art{display:flex;gap:20px;align-items:flex-start}
+.art-fig{margin:0;flex:1.2 1 0;min-width:0}
+.manga-fig{flex:1 1 0}
+.art-fig[hidden]{display:none}
+.member-info .num{color:var(--accent);font-weight:900;letter-spacing:.3em;font-size:12px}
+.member-info h3{font-size:clamp(44px,8vw,72px);margin:2px 0 0;letter-spacing:.18em;line-height:1.1;font-weight:900}
+.member-info .role-jp{font-family:"Noto Serif JP",serif;font-size:20px;margin:10px 0 2px}
+.member-info .role{letter-spacing:.3em;font-size:12px;color:var(--muted);font-weight:700;margin:0 0 24px}
+.member-info ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.member-info li{padding:11px 2px;border-bottom:1px solid var(--line);font-size:14.5px;display:flex;gap:14px}
+.member-info li::before{content:"—";color:var(--accent);font-weight:900}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:44px}
+.thumbs button{border:1px solid var(--line);background:#fff;border-radius:8px;overflow:hidden;padding:0;min-height:44px}
+.thumbs button[aria-current="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover}
+.thumbs span{display:block;background:var(--white);color:var(--ink);font-size:11px;font-weight:700;
+  letter-spacing:.3em;padding:8px 0 8px 4px;text-align:center}
+
+footer{margin-top:84px;background:var(--dark);color:#e9ebe6;padding:52px 0 64px;text-align:center}
+footer .f-logo{font-size:34px;font-weight:900;letter-spacing:.6em;padding-left:.6em}
+footer p{margin:10px 0 0;font-size:13px;opacity:.75;letter-spacing:.14em}
+footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
+
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(6,9,8,.94);display:none;
+  align-items:center;justify-content:center;padding:18px}
+.lightbox.open{display:flex}
+.lightbox img{max-height:92svh;max-width:100%;border-radius:6px}
+.lightbox button{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:#fff;font-size:20px}
+
+@media (max-width:820px){
+  section{padding-top:52px}
+  .song,.member{grid-template-columns:1fr;gap:28px}
+  .member-art{flex-direction:column;gap:28px}
+  .art-fig{width:100%}
+  .manga-fig{max-width:460px;margin:0 auto}
+  .cover{max-width:440px;margin:0 auto}
+  .thumbs{gap:8px}
+  .thumbs span{letter-spacing:.12em;font-size:10px}
+  .meta div{grid-template-columns:118px 1fr}
+  .track{grid-template-columns:28px 88px 1fr;gap:12px}
+  .track .thumb,.track .thumb-pending{width:88px}
+  .track .t-side{grid-column:2/-1;flex-direction:row;justify-content:flex-start;min-width:0}
+  .nav-links a{padding:8px 12px}
+  .track .t-title{font-size:17px}
+  .vertical{display:none}
+  .hero-inner{align-items:center}
+  .hero-side{flex:0 0 auto;max-width:none}
+}
+@media (max-width:640px){
+  .hero-inner{gap:14px;padding:22px 20px 34px}
+  .hero-break{display:inline}
+  .hero h1{font-size:clamp(26px,8.6vw,34px);line-height:1.2;letter-spacing:.02em}
+  .hero .romaji{letter-spacing:.3em;font-size:10px;line-height:1.6;margin-top:10px}
+  .hero .album{font-size:12px;line-height:1.6}
+  .play-main{gap:8px;padding:8px 16px 8px 8px;min-height:56px;font-size:15px}
+  .play-main .disc{width:40px;height:40px;font-size:15px}
+}
+@media (max-width:400px){
+  .hero-inner{gap:12px;padding-left:16px;padding-right:16px}
+  .play-main{gap:7px;padding:7px 14px 7px 7px;min-height:50px;font-size:14px}
+  .play-main .disc{width:36px;height:36px;font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-photo">
+    <img src="assets/oru-five-members.jpg"
+         alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO">
+  </div>
+  <div class="hero-bar">
+    <nav class="top-nav" data-i18n-aria="navLabel" aria-label="ナビゲーション">
+      <div class="nav-links">
+        <a href="#song" data-i18n="navSong">楽曲</a>
+        <a href="#lyrics" data-i18n="navLyrics">歌詞</a>
+        <a href="#album" data-i18n="navAlbum">アルバム</a>
+        <a href="#members" data-i18n="navMembers">メンバー</a>
+      </div>
+      <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="言語 / Language">
+        <button type="button" data-lang="ja" aria-pressed="true">JP</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="id" aria-pressed="false">ID</button>
+      </div>
+    </nav>
+    <div class="hero-inner">
+      <div class="hero-title">
+        <h1>変わらない<br class="hero-break">リズム</h1>
+        <p class="romaji">KAWARANAI RIZUMU</p>
+        <p class="album serif" data-i18n="heroAlbum">アルバム『まだ生きている』より — Track 1 / 5</p>
+      </div>
+      <div class="hero-side">
+        <div class="vertical">まだ生きている</div>
+        <div class="hero-actions">
+          <button class="play-main" id="heroPlay" type="button">
+            <span class="disc" id="heroDisc">▶</span><span id="heroPlayLabel">曲を聴く</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 楽曲 -->
+  <section id="song" aria-labelledby="song-h">
+    <div class="sec-head"><h2 id="song-h" data-i18n="song">楽曲</h2><span data-i18n="songSub">SONG</span><span class="no">01</span></div>
+    <div class="song">
+      <div>
+        <figure style="margin:0">
+          <img class="cover" src="assets/kawaranai-rizumu-cover.jpg"
+               alt="変わらないリズム ジャケット — 夕焼けの東京とギター">
+          <figcaption class="cover-cap" data-i18n="coverArt">ジャケット / COVER ART</figcaption>
+        </figure>
+      </div>
+      <div>
+        <h3>変わらないリズム</h3>
+        <p class="sub">KAWARANAI RIZUMU — ORU</p>
+        <p class="theme serif" data-i18n="theme">アルバム『まだ生きている』のオープニング曲。変わらないリズムで、日常を生き続ける歌。</p>
+        <p class="theme-id" id="themeId">Lagu pembuka album “まだ生きている” — tetap hidup menjalani keseharian dengan ritme yang tak berubah.</p>
+
+        <div class="player">
+          <div class="player-row">
+            <button id="playBtn" type="button" data-i18n-aria="play" aria-label="再生">▶</button>
+            <div>
+              <div class="t serif">変わらないリズム</div>
+              <div class="a">ORU</div>
+            </div>
+            <div class="time"><span id="cur">0:00</span> / <span id="dur">3:46</span></div>
+          </div>
+          <input id="seek" type="range" min="0" max="1000" value="0" data-i18n-aria="seek" aria-label="再生位置">
+          <audio id="audio" src="assets/kawaranai-rizumu.mp3" preload="metadata"></audio>
+        </div>
+
+        <dl class="meta">
+          <div><dt data-i18n="metaTitle">曲名 TITLE</dt><dd>変わらないリズム（Kawaranai Rizumu）</dd></div>
+          <div><dt data-i18n="metaArtist">アーティスト</dt><dd>ORU</dd></div>
+          <div><dt data-i18n="metaAlbum">アルバム</dt><dd>まだ生きている（Mada Ikiteiru）</dd></div>
+          <div><dt data-i18n="metaTrack">トラック</dt><dd>1 / 5</dd></div>
+          <div><dt data-i18n="metaGenre">ジャンル</dt><dd>Japanese Pop Rock</dd></div>
+          <div><dt data-i18n="metaYear">年 YEAR</dt><dd>2026</dd></div>
+          <div><dt data-i18n="metaLength">長さ LENGTH</dt><dd>3:46</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 歌詞 -->
+  <section id="lyrics" aria-labelledby="lyrics-h">
+    <div class="sec-head"><h2 id="lyrics-h" data-i18n="lyrics">歌詞</h2><span data-i18n="lyricsSub">LYRICS</span><span class="no">02</span></div>
+    <div class="lyrics" lang="id">
+      <p><span class="part">[Verse 1]</span>Ibu, aku akan segera pulang,
+Membawa senyum kecil yang kamu rindu,
+Tetap menjadi bayi kecil di depanmu.
+Ayah, kamu yang paling paham dunia,
+Aku akan mencoba belajar darimu,
+Bagaimana cara menghadapi semua.</p>
+      <p><span class="part">[Pre-Chorus]</span>Berpikir tentang dunia.
+Lalai terhadap derita,
+Menuju sebuah cerita tentang bagaimana....</p>
+      <p><span class="part">[Chorus]</span>Harapan, menekan segala luka.
+mencari tempat dimana ada banyak cerita,
+Tentang bagaimana bisa menerima,
+Tentang banyak manusia tertawa menangis tersenyum
+Tak perlu memikirkan hari esok akan datang.</p>
+      <p class="hook"><span class="part">[Post-Chorus]</span>Berikan aku restu
+Untuk sementara menjemput harapan itu</p>
+      <p><span class="part">[Verse 2]</span>Apakah kelahiran ini disesali
+Apakah memenuhi kemandirian harus pergi menjauh
+Apakah pergi itu budaya
+Apakah tinggal bersama kalian itu salah</p>
+      <p><span class="part">[Pre-Chorus 2]</span>Aku ingin bersamamu,
+bersama temani tawa riangmu,
+Tapi hidup terus dituntut secepat itu</p>
+      <p><span class="part">[Hook]</span>Aku akan lebih sering datang
+Tidak menunggu lama lagi
+Membawa cerita
+Pulang membawa senyum</p>
+      <p><span class="part">[Chorus]</span>Harapan, menekan segala luka.
+mencari tempat dimana ada banyak cerita,
+Tentang bagaimana bisa menerima,
+Tentang banyak manusia tertawa menangis tersenyum
+Tak perlu memikirkan hari esok akan datang.</p>
+      <p class="hook"><span class="part">[Post-Chorus]</span>Berikan aku restu
+Untuk sementara menjemput harapan itu</p>
+      <p><span class="part">[Outro - ngomong biasa]</span>Okaa-san, Otou-san
+Aku akan membawamu ke tempat itu</p>
+    </div>
+  </section>
+
+  <!-- アルバム / プレイリスト -->
+  <section id="album" aria-labelledby="album-h">
+    <div class="sec-head"><h2 id="album-h" data-i18n="album">アルバム</h2><span data-i18n="albumSub">ALBUM / PLAYLIST</span><span class="no">03</span></div>
+
+    <div class="album-head">
+      <div>
+        <h3>まだ生きている</h3>
+        <p class="romaji">MADA IKITEIRU — ORU</p>
+        <p class="desc" data-i18n="albumDesc">Fictional Band : おる (ORU) — Japanese Rock Pop Band for daily life experience. 全5曲。</p>
+      </div>
+      <a class="yt-btn" href="https://youtube.com/playlist?list=PLLxSmKmHtoRw" target="_blank" rel="noopener">
+        ▶ <span data-i18n="openPlaylist">YouTubeプレイリストを開く</span></a>
+    </div>
+
+    <div class="tracks" id="tracks">
+      <div class="track" data-src="assets/kawaranai-rizumu.mp3" data-title="変わらないリズム">
+        <div class="no">01</div>
+        <img class="thumb" src="assets/kawaranai-rizumu-cover.jpg" alt="変わらないリズム サムネイル — 夕焼けの東京とギター" loading="lazy">
+        <div>
+          <div class="t-title">変わらないリズム<span class="t-featured" data-i18n="featured">FEATURED</span></div>
+          <div class="t-romaji">KAWARANAI RIZUMU — 居る (ORU)</div>
+          <div class="t-bar"><i></i></div>
+        </div>
+        <div class="t-side">
+          <button class="track-play" type="button" aria-label="変わらないリズムを再生">▶</button>
+          <a class="t-yt" href="https://www.youtube.com/watch?v=2YtF61V946A" target="_blank" rel="noopener"
+             aria-label="変わらないリズムをYouTubeで見る">YouTube ↗</a>
+          <span class="t-dur">3:46</span>
+        </div>
+      </div>
+
+      <div class="track" data-src="assets/garasu-no-tou.mp3" data-title="ガラスの塔">
+        <div class="no">02</div>
+        <a class="thumb-link" href="https://www.youtube.com/watch?v=JKLs72RH3gs" target="_blank" rel="noopener"
+           aria-label="ガラスの塔をYouTubeで聴く">
+          <img class="thumb" src="assets/garasu-no-tou-thumbnail.jpg"
+               alt="ガラスの塔 サムネイル — 夕焼けのガラスの塔と5人のシルエット" loading="lazy">
+        </a>
+        <div>
+          <div class="t-title"><a href="https://www.youtube.com/watch?v=JKLs72RH3gs" target="_blank" rel="noopener">ガラスの塔</a></div>
+          <div class="t-romaji">GARASU NO TOU — 居る (ORU)</div>
+          <div class="t-bar"><i></i></div>
+        </div>
+        <div class="t-side">
+          <button class="track-play" type="button" aria-label="ガラスの塔を再生">▶</button>
+          <a class="t-yt" href="https://www.youtube.com/watch?v=JKLs72RH3gs" target="_blank" rel="noopener"
+             aria-label="ガラスの塔をYouTubeで見る">YouTube ↗</a>
+          <span class="t-dur">3:11</span>
+        </div>
+      </div>
+
+      <div class="track" data-src="assets/oru-ningen.mp3" data-title="おる人間">
+        <div class="no">03</div>
+        <img class="thumb" src="assets/oru-ningen-cover.jpg" alt="おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿" loading="lazy">
+        <div>
+          <div class="t-title">おる人間</div>
+          <div class="t-romaji">ORU NINGEN — 居る (ORU)</div>
+          <div class="t-bar"><i></i></div>
+        </div>
+        <div class="t-side">
+          <button class="track-play" type="button" aria-label="おる人間を再生">▶</button>
+          <a class="t-yt" href="https://www.youtube.com/watch?v=v5O5iu8s_WI" target="_blank" rel="noopener"
+             aria-label="おる人間をYouTubeで見る">YouTube ↗</a>
+          <span class="t-dur">3:48</span>
+        </div>
+      </div>
+
+      <div class="track" data-src="assets/wasurerareta-koe.mp3" data-title="忘れられた声">
+        <div class="no">04</div>
+        <img class="thumb" src="assets/wasurerareta-koe-cover.jpg" alt="忘れられた声 サムネイル — 夕焼けの線路に立つ一人" loading="lazy">
+        <div>
+          <div class="t-title">忘れられた声</div>
+          <div class="t-romaji">WASURERARETA KOE — おる (ORU)</div>
+          <div class="t-bar"><i></i></div>
+        </div>
+        <div class="t-side">
+          <button class="track-play" type="button" aria-label="忘れられた声を再生">▶</button>
+          <a class="t-yt" href="https://www.youtube.com/watch?v=0UN7QTucbDc" target="_blank" rel="noopener"
+             aria-label="忘れられた声をYouTubeで見る">YouTube ↗</a>
+          <span class="t-dur">3:56</span>
+        </div>
+      </div>
+
+      <div class="track" data-src="assets/o-yurushi-mukae.mp3" data-title="お許し迎え">
+        <div class="no">05</div>
+        <img class="thumb" src="assets/o-yurushi-mukae-thumbnail-final.jpg" alt="お許し迎え サムネイル — ORUの5人が富士山を見つめて草原に座っている" loading="lazy">
+        <div>
+          <div class="t-title">お許し迎え</div>
+          <div class="t-romaji">O-YURUSHI MUKAE — おる (ORU)</div>
+          <div class="t-bar"><i></i></div>
+        </div>
+        <div class="t-side">
+          <button class="track-play" type="button" aria-label="お許し迎えを再生">▶</button>
+          <a class="t-yt" href="https://youtu.be/DcDcKLWLcYA" target="_blank" rel="noopener"
+             aria-label="お許し迎えをYouTubeで見る">YouTube ↗</a>
+          <span class="t-dur">3:32</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="album-note serif" data-i18n="albumNote">最新曲「お許し迎え」はTrack 5です。</p>
+    <audio id="albumAudio" preload="none"></audio>
+  </section>
+
+  <!-- メンバー -->
+  <section id="members" aria-labelledby="members-h">
+    <div class="sec-head"><h2 id="members-h" data-i18n="members">メンバー</h2><span data-i18n="membersSub">MEMBERS</span><span class="no">04</span></div>
+
+    <figure class="group-photo">
+      <button id="groupBtn" type="button" data-i18n-aria="enlargeGroup" aria-label="メンバー全員の集合写真を拡大">
+        <img src="assets/oru-five-members.jpg"
+             alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO">
+      </button>
+      <figcaption>
+        <span class="g-title" data-i18n="allMembers">メンバー全員</span>
+        <span class="g-names" data-i18n="personnel">PERSONNEL（左から右）— YUI - JUNO - IKKI - REN - SHO</span>
+      </figcaption>
+    </figure>
+
+    <div class="member-tabs" role="tablist" data-i18n-aria="memberSelect" aria-label="メンバー選択" id="tabs"></div>
+
+    <div class="member">
+      <div class="member-art">
+        <figure class="art-fig">
+          <button class="sheet" id="sheetBtn" type="button" data-i18n-aria="enlargeSheet" aria-label="キャラクターシートを拡大">
+            <img id="sheetImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート">
+          </button>
+          <figcaption class="sheet-hint" data-i18n="sheetHint">タップで拡大 / TAP TO ENLARGE — CHARACTER SHEET</figcaption>
+        </figure>
+        <figure class="art-fig manga-fig" id="mangaFig">
+          <button class="sheet" id="mangaBtn" type="button" aria-label="YUI マンガイラストを拡大">
+            <img id="mangaImg" src="assets/yui-manga-front.webp"
+                 alt="YUI マンガイラスト — 富士山を背に黒のIbanezギターを持つ正面姿、白黒漫画風">
+          </button>
+          <figcaption class="sheet-hint" id="mangaCaption">マンガイラスト（正面）— 黒のIbanezギター / MANGA ILLUSTRATION</figcaption>
+        </figure>
+      </div>
+      <div class="member-info">
+        <div class="num" id="mNum">MEMBER 01 / 05</div>
+        <h3 id="mName">YUI</h3>
+        <p class="role-jp serif" id="mRoleJp">メインボーカル / ギター</p>
+        <p class="role" id="mRole">MAIN VOCALIST · GUITARIST</p>
+        <ul id="mFacts"></ul>
+      </div>
+    </div>
+
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="f-logo">ORU</div>
+  <p class="serif">まだ生きている</p>
+  <p class="names">YUI · JUNO · IKKI · REN · SHO</p>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" data-i18n-aria="lightboxLabel" aria-label="画像拡大">
+  <button id="lbClose" type="button" data-i18n-aria="close" aria-label="閉じる">✕</button>
+  <img id="lbImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート">
+</div>
+
+<script>
+/* ---------- i18n: JP (default) / EN / ID — nav & UI text only ---------- */
+var I18N = {
+  ja: {
+    navLabel:"ナビゲーション", language:"言語 / Language",
+    navSong:"楽曲", navLyrics:"歌詞", navAlbum:"アルバム", navMembers:"メンバー",
+    heroAlbum:"アルバム『まだ生きている』より — Track 1 / 5",
+    playSong:"曲を聴く", pause:"一時停止", play:"再生", seek:"再生位置",
+    song:"楽曲", songSub:"SONG", lyrics:"歌詞", lyricsSub:"LYRICS",
+    album:"アルバム", albumSub:"ALBUM / PLAYLIST", members:"メンバー", membersSub:"MEMBERS",
+    coverArt:"ジャケット / COVER ART", thumbnail:"サムネイル / THUMBNAIL",
+    theme:"アルバム『まだ生きている』のオープニング曲。変わらないリズムで、日常を生き続ける歌。",
+    metaTitle:"曲名 TITLE", metaArtist:"アーティスト", metaAlbum:"アルバム", metaTrack:"トラック",
+    metaGenre:"ジャンル", metaYear:"年 YEAR", metaLength:"長さ LENGTH",
+    albumDesc:"Fictional Band : おる (ORU) — Japanese Rock Pop Band for daily life experience. 全5曲。",
+    openPlaylist:"YouTubeプレイリストを開く", featured:"FEATURED",
+    pending:"MP3準備中 — YouTubeで聴けます。",
+    albumNote:"最新曲「お許し迎え」はTrack 5です。",
+    allMembers:"メンバー全員", personnel:"PERSONNEL（左から右）— YUI - JUNO - IKKI - REN - SHO",
+    memberSelect:"メンバー選択", enlargeSheet:"キャラクターシートを拡大",
+    sheetHint:"タップで拡大 / TAP TO ENLARGE — CHARACTER SHEET",
+    enlargeManga:"{name} マンガイラストを拡大",
+    member:"MEMBER", characterSheet:"キャラクターシート",
+    enlargeThumbnail:"お許し迎え サムネイルを拡大",
+    enlargeGroup:"メンバー全員の集合写真を拡大",
+    close:"閉じる", lightboxLabel:"画像拡大",
+    playTrack:"{title}を再生", pauseTrack:"{title}を一時停止",
+    playOnYouTube:"{title}をYouTubeで再生", watchOnYouTube:"{title}をYouTubeで見る"
+  },
+  en: {
+    navLabel:"Navigation", language:"Language",
+    navSong:"Song", navLyrics:"Lyrics", navAlbum:"Album", navMembers:"Members",
+    heroAlbum:"From the album “まだ生きている” — Track 1 / 5",
+    playSong:"Play song", pause:"Pause", play:"Play", seek:"Seek",
+    song:"Song", songSub:"FEATURED TRACK", lyrics:"Lyrics", lyricsSub:"WORDS",
+    album:"Album", albumSub:"PLAYLIST", members:"Members", membersSub:"PERSONNEL",
+    coverArt:"COVER ART", thumbnail:"THUMBNAIL",
+    theme:"The opening track of “まだ生きている” — keeping on living everyday life to an unchanging rhythm.",
+    metaTitle:"TITLE", metaArtist:"ARTIST", metaAlbum:"ALBUM", metaTrack:"TRACK",
+    metaGenre:"GENRE", metaYear:"YEAR", metaLength:"LENGTH",
+    albumDesc:"Fictional band おる (ORU) — a Japanese rock-pop band about everyday life. Five tracks.",
+    openPlaylist:"Open the YouTube playlist", featured:"FEATURED",
+    pending:"MP3 coming soon — play it on YouTube.",
+    albumNote:"The latest track, お許し迎え, is Track 5.",
+    allMembers:"All members", personnel:"PERSONNEL (LEFT TO RIGHT) — YUI - JUNO - IKKI - REN - SHO",
+    memberSelect:"Choose a member", enlargeSheet:"Enlarge the character sheet",
+    sheetHint:"Tap to enlarge — character sheet",
+    enlargeManga:"Enlarge the {name} manga illustration",
+    member:"MEMBER", characterSheet:"character sheet",
+    enlargeThumbnail:"Enlarge the お許し迎え thumbnail",
+    enlargeGroup:"Enlarge the ORU group photo",
+    close:"Close", lightboxLabel:"Enlarged image",
+    playTrack:"Play {title}", pauseTrack:"Pause {title}",
+    playOnYouTube:"Play {title} on YouTube", watchOnYouTube:"Watch {title} on YouTube"
+  },
+  id: {
+    navLabel:"Navigasi", language:"Bahasa / Language",
+    navSong:"Lagu", navLyrics:"Lirik", navAlbum:"Album", navMembers:"Anggota",
+    heroAlbum:"Dari album “まだ生きている” — Track 1 / 5",
+    playSong:"Putar lagu", pause:"Jeda", play:"Putar", seek:"Posisi putar",
+    song:"Lagu", songSub:"LAGU UNGGULAN", lyrics:"Lirik", lyricsSub:"LIRIK",
+    album:"Album", albumSub:"DAFTAR PUTAR", members:"Anggota", membersSub:"PERSONEL",
+    coverArt:"SAMPUL", thumbnail:"THUMBNAIL",
+    theme:"Lagu pembuka album “まだ生きている” — tetap hidup menjalani keseharian dengan ritme yang tak berubah.",
+    metaTitle:"JUDUL", metaArtist:"ARTIS", metaAlbum:"ALBUM", metaTrack:"TRACK",
+    metaGenre:"GENRE", metaYear:"TAHUN", metaLength:"DURASI",
+    albumDesc:"Band fiksi おる (ORU) — band rock-pop Jepang tentang pengalaman hidup sehari-hari. Lima lagu.",
+    openPlaylist:"Buka playlist YouTube", featured:"UNGGULAN",
+    pending:"MP3 segera hadir — putar lewat YouTube.",
+    albumNote:"Lagu terakhir, お許し迎え, adalah Track 5.",
+    allMembers:"Semua anggota", personnel:"PERSONEL (KIRI KE KANAN) — YUI - JUNO - IKKI - REN - SHO",
+    memberSelect:"Pilih anggota", enlargeSheet:"Perbesar lembar karakter",
+    sheetHint:"Ketuk untuk memperbesar — lembar karakter",
+    enlargeManga:"Perbesar ilustrasi manga {name}",
+    member:"ANGGOTA", characterSheet:"lembar karakter",
+    enlargeThumbnail:"Perbesar thumbnail お許し迎え",
+    enlargeGroup:"Perbesar foto grup ORU",
+    close:"Tutup", lightboxLabel:"Gambar diperbesar",
+    playTrack:"Putar {title}", pauseTrack:"Jeda {title}",
+    playOnYouTube:"Putar {title} di YouTube", watchOnYouTube:"Tonton {title} di YouTube"
+  }
+};
+var lang = "ja";
+function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.ja[key] || key; }
+function tf(key, title){ return t(key).replace("{title}", title); }
+
+var members = [
+  {name:"YUI", roleJp:"メインボーカル / ギター", role:"MAIN VOCALIST · GUITARIST",
+   roleEn:"Main vocalist / Guitar", roleId:"Vokalis utama / Gitar",
+   img:"assets/yui-character-sheet.jpg", manga:"assets/yui-manga-front.webp",
+   mangaCaption:{ja:"マンガイラスト（正面）— 黒のIbanezギター / MANGA ILLUSTRATION",
+     en:"Manga illustration (front view) — black Ibanez guitar",
+     id:"Ilustrasi manga (tampak depan) — gitar Ibanez hitam"},
+   mangaAlt:{ja:"YUI マンガイラスト — 富士山を背に黒のIbanezギターを持つ正面姿、白黒漫画風",
+     en:"YUI manga illustration — front view holding a black Ibanez guitar with Mt. Fuji behind her, black-and-white manga style",
+     id:"Ilustrasi manga YUI — tampak depan memegang gitar Ibanez hitam dengan Gunung Fuji di belakang, gaya komik hitam-putih"},
+   facts:["ロングブラックヘア / Long black hair","黒Tシャツ・黒パンツ / Black T-shirt, black pants",
+          "黒のエレキギター（Ibanez）/ Black electric guitar (Ibanez)","顔はほとんど見えない — 後ろ姿中心 / Face barely visible, back views"]},
+  {name:"JUNO", roleJp:"ベース", role:"BASSIST",
+   roleEn:"Bass", roleId:"Bass",
+   img:"assets/juno-character-sheet.jpg", manga:"assets/juno-manga-front.webp",
+   mangaCaption:{ja:"マンガイラスト（正面）— ベース / MANGA ILLUSTRATION",
+     en:"Manga illustration (front view) — bass",
+     id:"Ilustrasi manga (tampak depan) — bass"},
+   mangaAlt:{ja:"JUNO マンガイラスト — ベースを持つ正面姿、白黒漫画風",
+     en:"JUNO manga illustration — front view holding a bass, black-and-white manga style",
+     id:"Ilustrasi manga JUNO — tampak depan memegang bass, gaya komik hitam-putih"},
+   facts:["ショートブラックヘア / Short natural black hair","オールブラック・ルーズフィット / All black, loose fit",
+          "6弦ベース・マットブラック / 6-string bass, matte black"]},
+  {name:"IKKI", roleJp:"リードギター", role:"LEAD GUITARIST",
+   roleEn:"Lead guitar", roleId:"Gitar utama",
+   img:"assets/ikki-character-sheet.jpg", manga:"assets/ikki-manga-front.webp",
+   mangaCaption:{ja:"マンガイラスト（正面）— Fender Stratocaster / MANGA ILLUSTRATION",
+     en:"Manga illustration (front view) — Fender Stratocaster",
+     id:"Ilustrasi manga (tampak depan) — Fender Stratocaster"},
+   mangaAlt:{ja:"IKKI マンガイラスト — Fender Stratocasterを持つ正面姿、白黒漫画風",
+     en:"IKKI manga illustration — front view holding a Fender Stratocaster, black-and-white manga style",
+     id:"Ilustrasi manga IKKI — tampak depan memegang Fender Stratocaster, gaya komik hitam-putih"},
+   facts:["身長 174cm / Height 174cm","ミディアムロングの黒髪 / Medium-long black hair",
+          "オールブラック / All-black styling","Fender Stratocaster — Black / Maple Neck"]},
+  {name:"REN", roleJp:"リズムギター / セカンドボーカル", role:"RHYTHM GUITAR · SECONDARY VOCALIST",
+   roleEn:"Rhythm guitar / Second vocalist", roleId:"Gitar ritme / Vokal kedua",
+   img:"assets/ren-character-sheet.jpg", manga:"assets/ren-manga-front.webp",
+   mangaCaption:{ja:"マンガイラスト（正面）— ギター / MANGA ILLUSTRATION",
+     en:"Manga illustration (front view) — guitar",
+     id:"Ilustrasi manga (tampak depan) — gitar"},
+   mangaAlt:{ja:"REN マンガイラスト — ギターを持つ正面姿、白黒漫画風",
+     en:"REN manga illustration — front view holding a guitar, black-and-white manga style",
+     id:"Ilustrasi manga REN — tampak depan memegang gitar, gaya komik hitam-putih"},
+   facts:["身長 176cm / Height 176cm","肩までの黒髪 / Shoulder-length black hair",
+          "オールブラック / Black outfit","ブレスレットひとつ / One bracelet"]},
+  {name:"SHO", roleJp:"ドラム", role:"DRUMMER",
+   roleEn:"Drums", roleId:"Drum",
+   img:"assets/sho-character-sheet.jpg", manga:"assets/sho-manga-front.webp",
+   mangaCaption:{ja:"マンガイラスト（正面）— ドラム / MANGA ILLUSTRATION",
+     en:"Manga illustration (front view) — drums",
+     id:"Ilustrasi manga (tampak depan) — drum"},
+   mangaAlt:{ja:"SHO マンガイラスト — ドラムスティックを持つ正面姿、白黒漫画風",
+     en:"SHO manga illustration — front view holding drumsticks, black-and-white manga style",
+     id:"Ilustrasi manga SHO — tampak depan memegang stik drum, gaya komik hitam-putih"},
+   facts:["身長 178cm / Height 178cm","ショートブラックヘア / Short black hair",
+          "オールブラック / All black","ドラムスティック 5A / Drumsticks 5A"]}
+];
+
+var tabs = document.getElementById("tabs");
+var thumbs = document.getElementById("thumbs");
+var current = 0;
+
+members.forEach(function(m, i){
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = m.name; b.setAttribute("role","tab");
+  b.setAttribute("data-member", m.name);
+  b.addEventListener("click", function(){ select(i); });
+  tabs.appendChild(b);
+
+  var tb = document.createElement("button");
+  tb.type = "button"; tb.setAttribute("data-member", m.name);
+  tb.setAttribute("aria-label", m.name + " " + t("characterSheet"));
+  var im = document.createElement("img"); im.src = m.img; im.alt = m.name + " " + t("characterSheet"); im.loading = "lazy";
+  var sp = document.createElement("span"); sp.textContent = m.name;
+  tb.appendChild(im); tb.appendChild(sp);
+  tb.addEventListener("click", function(){ select(i); });
+  thumbs.appendChild(tb);
+});
+
+/* Preload every sheet + manga so a tab click swaps instantly instead of
+   leaving the previous member's (large) manga image on screen while the
+   next one downloads. */
+members.forEach(function(m){
+  [m.img, m.manga].forEach(function(src){
+    var pre = new Image(); pre.src = src;
+  });
+});
+
+/* Swap an image to the selected member's file. Until the new file has
+   loaded, dim the old one so e.g. YUI's manga never sits under JUNO's
+   name; data-member records whose image is shown. */
+function swapImage(img, src, alt, name){
+  img.alt = alt;
+  img.setAttribute("data-member", name);
+  if (img.getAttribute("src") === src) { img.style.opacity = ""; return; }
+  img.style.opacity = "0.2";
+  img.onload = function(){ img.style.opacity = ""; };
+  img.onerror = function(){ img.style.opacity = ""; };
+  img.src = src;
+  if (img.complete && img.naturalWidth) img.style.opacity = "";
+}
+
+function select(i){
+  current = i;
+  var m = members[i];
+  document.getElementById("mNum").textContent = t("member") + " 0" + (i+1) + " / 05";
+  document.getElementById("mName").textContent = m.name;
+  var roleMain = document.getElementById("mRoleJp");
+  var roleSub = document.getElementById("mRole");
+  if (lang === "en") { roleMain.textContent = m.roleEn; roleSub.textContent = m.roleJp; }
+  else if (lang === "id") { roleMain.textContent = m.roleId; roleSub.textContent = m.roleJp; }
+  else { roleMain.textContent = m.roleJp; roleSub.textContent = m.role; }
+  roleSub.style.letterSpacing = (lang === "ja") ? ".3em" : ".08em";
+  swapImage(document.getElementById("sheetImg"), m.img,
+    m.name + " " + t("characterSheet"), m.name);
+  swapImage(document.getElementById("mangaImg"), m.manga,
+    m.mangaAlt[lang] || m.mangaAlt.ja, m.name);
+  document.getElementById("mangaCaption").textContent =
+    m.name + " — " + (m.mangaCaption[lang] || m.mangaCaption.ja);
+  document.getElementById("mangaBtn").setAttribute("aria-label",
+    t("enlargeManga").replace("{name}", m.name));
+  var ul = document.getElementById("mFacts"); ul.innerHTML = "";
+  m.facts.forEach(function(f){
+    var li = document.createElement("li"); li.textContent = f; ul.appendChild(li);
+  });
+  Array.prototype.forEach.call(tabs.children, function(b, j){
+    b.setAttribute("aria-selected", j === i ? "true" : "false");
+  });
+  Array.prototype.forEach.call(thumbs.children, function(b, j){
+    b.setAttribute("aria-current", j === i ? "true" : "false");
+  });
+}
+select(0);
+
+/* lightbox */
+var lb = document.getElementById("lightbox");
+var lbImg = document.getElementById("lbImg");
+document.getElementById("sheetBtn").addEventListener("click", function(){
+  lbImg.src = members[current].img;
+  lbImg.alt = members[current].name + " " + t("characterSheet");
+  lb.classList.add("open");
+});
+document.getElementById("mangaBtn").addEventListener("click", function(){
+  var m = members[current];
+  lbImg.src = m.manga;
+  lbImg.alt = m.mangaAlt[lang] || m.mangaAlt.ja;
+  lb.classList.add("open");
+});
+document.getElementById("groupBtn").addEventListener("click", function(){
+  lbImg.src = "assets/oru-five-members.jpg";
+  lbImg.alt = t("allMembers") + " — ORU";
+  lb.classList.add("open");
+});
+function closeLb(){ lb.classList.remove("open"); }
+document.getElementById("lbClose").addEventListener("click", closeLb);
+lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeLb(); });
+
+/* audio player */
+var audio = document.getElementById("audio");
+var playBtn = document.getElementById("playBtn");
+var heroPlay = document.getElementById("heroPlay");
+var heroDisc = document.getElementById("heroDisc");
+var heroLabel = document.getElementById("heroPlayLabel");
+var seek = document.getElementById("seek");
+var cur = document.getElementById("cur");
+var dur = document.getElementById("dur");
+var seeking = false;
+
+function fmt(s){
+  if (!isFinite(s) || s < 0) return "0:00";
+  var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m + ":" + (sec < 10 ? "0" : "") + sec;
+}
+function toggle(){
+  if (audio.paused) { audio.play(); } else { audio.pause(); }
+}
+playBtn.addEventListener("click", toggle);
+heroPlay.addEventListener("click", function(){
+  toggle();
+  document.getElementById("song").scrollIntoView({behavior:"smooth"});
+});
+audio.addEventListener("play", function(){
+  playBtn.textContent = "❚❚"; heroDisc.textContent = "❚❚"; heroLabel.textContent = t("pause");
+  playBtn.setAttribute("aria-label", t("pause"));
+});
+audio.addEventListener("pause", function(){
+  playBtn.textContent = "▶"; heroDisc.textContent = "▶"; heroLabel.textContent = t("playSong");
+  playBtn.setAttribute("aria-label", t("play"));
+});
+audio.addEventListener("loadedmetadata", function(){ dur.textContent = fmt(audio.duration); });
+audio.addEventListener("timeupdate", function(){
+  cur.textContent = fmt(audio.currentTime);
+  if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+});
+audio.addEventListener("ended", function(){ cur.textContent = "0:00"; seek.value = 0; });
+seek.addEventListener("input", function(){
+  seeking = true;
+  if (audio.duration) cur.textContent = fmt(seek.value / 1000 * audio.duration);
+});
+seek.addEventListener("change", function(){
+  if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration;
+  seeking = false;
+});
+
+/* album tracklist player */
+var albumAudio = document.getElementById("albumAudio");
+var trackRows = document.querySelectorAll("#tracks .track[data-src]");
+var activeRow = null;
+
+function resetRow(row){
+  row.classList.remove("playing", "paused");
+  row.querySelector(".track-play").textContent = "▶";
+  row.querySelector(".t-bar i").style.width = "0";
+}
+trackRows.forEach(function(row){
+  row.querySelector(".track-play").addEventListener("click", function(){
+    if (activeRow === row && !albumAudio.paused) {
+      albumAudio.pause();
+      return;
+    }
+    if (activeRow !== row) {
+      if (activeRow) resetRow(activeRow);
+      activeRow = row;
+      albumAudio.src = row.getAttribute("data-src");
+    }
+    audio.pause();
+    albumAudio.play();
+  });
+});
+albumAudio.addEventListener("play", function(){
+  if (!activeRow) return;
+  activeRow.classList.add("playing");
+  activeRow.classList.remove("paused");
+  var btn = activeRow.querySelector(".track-play");
+  btn.textContent = "❚❚";
+  btn.setAttribute("aria-label", tf("pauseTrack", activeRow.getAttribute("data-title")));
+});
+albumAudio.addEventListener("pause", function(){
+  if (!activeRow || albumAudio.ended) return;
+  activeRow.classList.remove("playing");
+  activeRow.classList.add("paused");
+  var btn = activeRow.querySelector(".track-play");
+  btn.textContent = "▶";
+  btn.setAttribute("aria-label", tf("playTrack", activeRow.getAttribute("data-title")));
+});
+albumAudio.addEventListener("timeupdate", function(){
+  if (!activeRow || !albumAudio.duration) return;
+  var pct = albumAudio.currentTime / albumAudio.duration * 100;
+  activeRow.querySelector(".t-bar i").style.width = pct + "%";
+  activeRow.querySelector(".t-dur").textContent =
+    fmt(albumAudio.currentTime) + " / " + fmt(albumAudio.duration);
+});
+albumAudio.addEventListener("ended", function(){
+  if (activeRow) {
+    var durEl = activeRow.querySelector(".t-dur");
+    durEl.textContent = fmt(albumAudio.duration);
+    resetRow(activeRow);
+    activeRow = null;
+  }
+});
+audio.addEventListener("play", function(){ albumAudio.pause(); });
+
+/* language switcher */
+function applyLanguage(next){
+  lang = I18N[next] ? next : "ja";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+  });
+  document.querySelectorAll(".lang-switch button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+  });
+  document.getElementById("themeId").style.display = (lang === "ja") ? "" : "none";
+  heroLabel.textContent = audio.paused ? t("playSong") : t("pause");
+  playBtn.setAttribute("aria-label", audio.paused ? t("play") : t("pause"));
+  document.querySelectorAll("#tracks .track").forEach(function(row){
+    var title = row.getAttribute("data-title");
+    var btn = row.querySelector(".track-play");
+    if (btn) {
+      var key = row.classList.contains("playing") ? "pauseTrack"
+        : (row.hasAttribute("data-src") ? "playTrack" : "playOnYouTube");
+      btn.setAttribute("aria-label", tf(key, title));
+    }
+    var yt = row.querySelector(".t-yt");
+    if (yt) yt.setAttribute("aria-label", tf("watchOnYouTube", title));
+  });
+  Array.prototype.forEach.call(thumbs.children, function(b, j){
+    b.setAttribute("aria-label", members[j].name + " " + t("characterSheet"));
+    var im = b.querySelector("img");
+    if (im) im.alt = members[j].name + " " + t("characterSheet");
+  });
+  select(current);
+}
+document.querySelectorAll(".lang-switch button").forEach(function(b){
+  b.addEventListener("click", function(){ applyLanguage(b.getAttribute("data-lang")); });
+});
+applyLanguage("ja");
+</script>
+</body>
+</html>
