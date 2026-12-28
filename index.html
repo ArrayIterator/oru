@@ -401,6 +401,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
       <p class="lyrics-hint" id="lyricsHint"></p>
       <div id="lyricsBody">
         <div class="lyric-part">
+          <span class="lyric-static">行くぞ！</span>
           <span class="lyric-static">重い体を引きずって</span>
           <span class="lyric-static">喉を通らない　冷めたご飯</span>
           <span class="lyric-static">震える膝が　もう支えきれない</span>
@@ -781,6 +782,7 @@ function tf(key, title){ return t(key).replace("{title}", title); }
    tap a line to reveal its meaning in the selected language
    (JP keeps the original Japanese only). */
 var LYRIC_LINES = {
+  "行くぞ！":["Iku zo!","Let's go!","Ayo, berangkat!"],
   "重い体を引きずって":["Omoi karada wo hikizutte","Dragging my heavy body along","Menyeret tubuh yang berat ini"],
   "喉を通らない　冷めたご飯":["Nodo wo tooranai, sameta gohan","Cold rice that won't go down my throat","Nasi dingin yang tak bisa tertelan"],
   "震える膝が　もう支えきれない":["Furueru hiza ga mou sasaekirenai","My trembling knees can't hold me up anymore","Lutut yang gemetar tak sanggup lagi menopang"],
@@ -813,7 +815,7 @@ var LYRIC_LINES = {
 var CHORUS = ["それでも朝は来る　心臓は鳴る","震える手で　光を掴め","負けたくない　でも休みたい",
   "矛盾を抱えて　今日も走る","小さな幸せが　胸を温める","それだけで　まだ生きていける"];
 var LYRIC_GROUPS = [
-  ["重い体を引きずって","喉を通らない　冷めたご飯","震える膝が　もう支えきれない","空っぽの骨が　軋んで泣く",
+  ["行くぞ！","重い体を引きずって","喉を通らない　冷めたご飯","震える膝が　もう支えきれない","空っぽの骨が　軋んで泣く",
    "散らかった毎日　同じ景色の繰り返し","ニュースの向こうで　世界が揺れている","笑いたいのに　ため息が出る",
    "泣きたい夜にも　明日は来る"],
   ["Duet melody 秘めるハーモニー"],
