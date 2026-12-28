@@ -1160,13 +1160,17 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeL
 
 /* audio player — ONE shared <audio> for the hero button, the
    featured player and every album track: one song, one file, one
-   state. Every play button, progress bar and time follows the same
-   file; pause freezes progress, play resumes from that position.
+   state. Pause freezes progress, play resumes from that position.
+   The featured section (big title, thumbnail, theme, meta, lyrics)
+   is Kawaranai Rizumu only, so its player and the hero button are
+   Kawaranai-only too: playing another album track never retitles
+   or moves them — they stay frozen at Kawaranai's saved position
+   with a play icon, and pressing them switches back to Kawaranai
+   and resumes there. Each album row shows its own track's state.
    OGG (Opus) is the light web file; the original MP3 stays as the
    fallback for browsers without OGG support (Safari). */
 var audio = document.getElementById("audio");
 var playBtn = document.getElementById("playBtn");
-var playerTitle = document.getElementById("playerTitle");
 var heroPlay = document.getElementById("heroPlay");
 var heroDisc = document.getElementById("heroDisc");
 var heroLabel = document.getElementById("heroPlayLabel");
@@ -1178,6 +1182,19 @@ var trackRows = document.querySelectorAll("#tracks .track[data-src]");
 var FEATURED_BASE = "assets/kawaranai-rizumu";
 var currentBase = FEATURED_BASE;
 var activeRow = null;
+var featuredRow = null;
+/* Kawaranai's own position/duration, kept while another track plays
+   so the featured player stays in sync with its title and meta */
+var featuredPos = 0;
+var featuredDur = (function(){
+  var p = dur.textContent.split(":");
+  return (+p[0]) * 60 + (+p[1] || 0);
+})();
+var pendingFeaturedPos = null;
+function isFeaturedCurrent(){ return currentBase === FEATURED_BASE; }
+function featuredPlaying(){
+  return isFeaturedCurrent() && !audio.paused && !audio.ended;
+}
 var canOgg = !!(audio.canPlayType && audio.canPlayType('audio/ogg; codecs="opus"'));
 
 function fmt(s){
@@ -1198,16 +1215,42 @@ function resetRow(row){
   var btn = row.querySelector(".track-play");
   btn.textContent = "▶";
   btn.setAttribute("aria-label", tf("playTrack", row.getAttribute("data-title")));
-  row.querySelector(".t-bar i").style.width = "0";
+  /* the featured row keeps Kawaranai's saved progress, like its player */
+  row.querySelector(".t-bar i").style.width =
+    (row === featuredRow && featuredDur)
+      ? (featuredPos / featuredDur * 100) + "%" : "0";
   row.querySelector(".t-dur").textContent = row.getAttribute("data-dur");
 }
-/* every progress display reads the same audio.currentTime */
+/* featured player + hero button: Kawaranai's state only, never the
+   album track that happens to be playing */
+function syncFeaturedUI(){
+  var playing = featuredPlaying();
+  playBtn.textContent = playing ? "❚❚" : "▶";
+  heroDisc.textContent = playing ? "❚❚" : "▶";
+  heroLabel.textContent = playing ? t("pause") : t("playSong");
+  playBtn.setAttribute("aria-label", playing ? t("pause") : t("play"));
+  if (!isFeaturedCurrent()) {
+    cur.textContent = fmt(featuredPos);
+    dur.textContent = fmt(featuredDur);
+    if (!seeking && featuredDur)
+      seek.value = Math.round(featuredPos / featuredDur * 1000);
+  }
+}
+/* the playing row reads audio.currentTime; the featured seek/time
+   only move while Kawaranai itself is the current track */
 function syncProgress(){
   var d = audio.duration, ct = audio.currentTime || 0;
-  var shown = (seeking && d) ? seek.value / 1000 * d : ct;
-  if (!seeking && d) seek.value = Math.round(ct / d * 1000);
-  cur.textContent = fmt(shown);
-  if (d) dur.textContent = fmt(d);
+  var shown = (seeking && isFeaturedCurrent() && d)
+    ? seek.value / 1000 * d : ct;
+  if (isFeaturedCurrent()) {
+    featuredPos = ct;
+    if (d) featuredDur = d;
+    if (!seeking && d) seek.value = Math.round(ct / d * 1000);
+    cur.textContent = fmt(shown);
+    if (d) dur.textContent = fmt(d);
+  } else {
+    syncFeaturedUI();
+  }
   if (activeRow) {
     activeRow.querySelector(".t-bar i").style.width =
       (d ? shown / d * 100 : 0) + "%";
@@ -1222,39 +1265,56 @@ function tick(){
 }
 function startTick(){ if (rafId === null) rafId = requestAnimationFrame(tick); }
 
-function loadTrack(base, title, row){
+function loadTrack(base, row){
   if (base === currentBase && audio.src) {
     /* same song, same file: just pause / resume, position kept */
     toggle();
     return;
   }
+  /* leaving Kawaranai: save its position for the featured player */
+  if (isFeaturedCurrent() && !audio.ended)
+    featuredPos = audio.currentTime || 0;
   if (activeRow && activeRow !== row) resetRow(activeRow);
   currentBase = base;
   activeRow = row;
-  playerTitle.textContent = title;
+  pendingFeaturedPos = null;
   audio.src = srcFor(base);
-  seek.value = 0;
-  cur.textContent = "0:00";
-  syncProgress();
+  if (isFeaturedCurrent()) {
+    /* back to Kawaranai: resume where the featured player left off */
+    if (featuredPos > 0) pendingFeaturedPos = featuredPos;
+    seek.value = featuredDur
+      ? Math.round(featuredPos / featuredDur * 1000) : 0;
+    cur.textContent = fmt(featuredPos);
+    dur.textContent = fmt(featuredDur);
+  }
+  syncFeaturedUI();
   playAudio();
 }
 trackRows.forEach(function(row){
   row.setAttribute("data-dur", row.querySelector(".t-dur").textContent);
-  if (row.getAttribute("data-src") === FEATURED_BASE) activeRow = row;
+  if (row.getAttribute("data-src") === FEATURED_BASE) {
+    activeRow = row;
+    featuredRow = row;
+  }
   row.querySelector(".track-play").addEventListener("click", function(){
-    loadTrack(row.getAttribute("data-src"), row.getAttribute("data-title"), row);
+    loadTrack(row.getAttribute("data-src"), row);
   });
 });
 audio.src = srcFor(FEATURED_BASE);
 
-playBtn.addEventListener("click", toggle);
+/* featured player + hero always mean Kawaranai: if another track is
+   playing, they switch back to it instead of pausing that track */
+function toggleFeatured(){
+  if (isFeaturedCurrent()) toggle();
+  else loadTrack(FEATURED_BASE, featuredRow);
+}
+playBtn.addEventListener("click", toggleFeatured);
 heroPlay.addEventListener("click", function(){
-  toggle();
+  toggleFeatured();
   document.getElementById("song").scrollIntoView({behavior:"smooth"});
 });
 audio.addEventListener("play", function(){
-  playBtn.textContent = "❚❚"; heroDisc.textContent = "❚❚"; heroLabel.textContent = t("pause");
-  playBtn.setAttribute("aria-label", t("pause"));
+  syncFeaturedUI();
   if (activeRow) {
     activeRow.classList.add("playing");
     activeRow.classList.remove("paused");
@@ -1265,8 +1325,8 @@ audio.addEventListener("play", function(){
   startTick();
 });
 audio.addEventListener("pause", function(){
-  playBtn.textContent = "▶"; heroDisc.textContent = "▶"; heroLabel.textContent = t("playSong");
-  playBtn.setAttribute("aria-label", t("play"));
+  if (isFeaturedCurrent()) featuredPos = audio.currentTime || 0;
+  syncFeaturedUI();
   if (activeRow && !audio.ended) {
     activeRow.classList.remove("playing");
     activeRow.classList.add("paused");
@@ -1276,11 +1336,25 @@ audio.addEventListener("pause", function(){
   }
   if (!audio.ended) syncProgress();
 });
-audio.addEventListener("loadedmetadata", syncProgress);
+audio.addEventListener("loadedmetadata", function(){
+  if (isFeaturedCurrent()) {
+    if (audio.duration) featuredDur = audio.duration;
+    if (pendingFeaturedPos !== null) {
+      audio.currentTime = pendingFeaturedPos;
+      pendingFeaturedPos = null;
+    }
+  }
+  syncProgress();
+  syncFeaturedUI();
+});
 audio.addEventListener("timeupdate", syncProgress);
 audio.addEventListener("ended", function(){
-  cur.textContent = "0:00"; seek.value = 0;
+  if (isFeaturedCurrent()) {
+    featuredPos = 0;
+    cur.textContent = "0:00"; seek.value = 0;
+  }
   if (activeRow) resetRow(activeRow);
+  syncFeaturedUI();
 });
 /* if OGG fails anyway, fall back to the original MP3 in place */
 audio.addEventListener("error", function(){
@@ -1294,14 +1368,28 @@ audio.addEventListener("error", function(){
     if (wasPlaying) playAudio();
   });
 });
+/* the seek bar is Kawaranai's: while another track plays, scrubbing
+   only sets Kawaranai's saved position, it never seeks that track */
 seek.addEventListener("input", function(){
   seeking = true;
-  syncProgress();
+  if (isFeaturedCurrent()) {
+    syncProgress();
+  } else {
+    featuredPos = seek.value / 1000 * featuredDur;
+    cur.textContent = fmt(featuredPos);
+    if (featuredRow) featuredRow.querySelector(".t-bar i").style.width =
+      (seek.value / 10) + "%";
+  }
 });
 seek.addEventListener("change", function(){
-  if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration;
+  if (isFeaturedCurrent()) {
+    if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration;
+  } else {
+    featuredPos = seek.value / 1000 * featuredDur;
+  }
   seeking = false;
   syncProgress();
+  syncFeaturedUI();
 });
 
 /* language switcher */
@@ -1325,8 +1413,8 @@ function applyLanguage(next){
   });
   /* theme line above already follows the selected language */
   document.getElementById("themeId").style.display = "none";
-  heroLabel.textContent = audio.paused ? t("playSong") : t("pause");
-  playBtn.setAttribute("aria-label", audio.paused ? t("play") : t("pause"));
+  heroLabel.textContent = featuredPlaying() ? t("pause") : t("playSong");
+  playBtn.setAttribute("aria-label", featuredPlaying() ? t("pause") : t("play"));
   document.querySelectorAll("#tracks .track").forEach(function(row){
     var title = row.getAttribute("data-title");
     var btn = row.querySelector(".track-play");
