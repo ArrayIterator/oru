@@ -155,9 +155,10 @@ section{padding:72px 0 8px}
   align-items:baseline;margin-top:12px}
 .group-photo .g-title{font-family:"Noto Serif JP",serif;font-size:19px;font-weight:700;letter-spacing:.14em}
 .group-photo .g-names{font-size:12px;color:var(--muted);letter-spacing:.18em;font-weight:700}
-.member-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.member-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:26px}
 .member-tabs button{border:1px solid var(--line);background:var(--white);color:var(--ink);
-  border-radius:999px;padding:9px 22px;letter-spacing:.28em;font-weight:700;font-size:13px}
+  border-radius:999px;padding:9px 4px;letter-spacing:.18em;text-indent:.18em;
+  font-weight:700;font-size:13px;min-width:0;white-space:nowrap;text-align:center}
 .member-tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .member{display:grid;grid-template-columns:1.55fr 1fr;gap:40px;align-items:start}
 .sheet{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
@@ -222,6 +223,8 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
   .hero .album{font-size:12px;line-height:1.6}
   .play-main{gap:8px;padding:8px 16px 8px 8px;min-height:56px;font-size:15px}
   .play-main .disc{width:40px;height:40px;font-size:15px}
+  .member-tabs{gap:5px;margin-bottom:20px}
+  .member-tabs button{padding:8px 2px;letter-spacing:.12em;text-indent:.12em;font-size:12px}
 }
 @media (max-width:400px){
   .hero-inner{gap:12px;padding-left:16px;padding-right:16px}
