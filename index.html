@@ -6,6 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>ORU — 変わらないリズム</title>
+<link rel="canonical" href="https://oru-official.vercel.app/?lang=jp">
+<link rel="alternate" hreflang="ja" href="https://oru-official.vercel.app/?lang=jp">
+<link rel="alternate" hreflang="en" href="https://oru-official.vercel.app/?lang=en">
+<link rel="alternate" hreflang="id" href="https://oru-official.vercel.app/?lang=id">
+<link rel="alternate" hreflang="x-default" href="https://oru-official.vercel.app/?lang=jp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@500;700;900&display=swap" rel="stylesheet">
@@ -68,6 +73,18 @@ a{color:inherit}
   min-width:56px;padding:6px 0;text-align:center;text-indent:.14em;
   font-size:12px;font-weight:900;letter-spacing:.14em}
 .lang-switch button[aria-pressed="true"]{background:#fff;color:#101312}
+.nav-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
+.share-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;
+  border-radius:999px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;
+  font-size:12px;font-weight:900;letter-spacing:.14em}
+.share-btn:hover{background:rgba(255,255,255,.14)}
+.share-btn svg{width:15px;height:15px;flex:none}
+.share-toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);z-index:60;background:#fff;color:#101312;border-radius:999px;
+  padding:11px 22px;font-size:13px;font-weight:700;letter-spacing:.06em;box-shadow:0 14px 40px rgba(0,0,0,.35);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;white-space:nowrap}
+.share-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.share-toast{transition:none}}
 html[lang="en"] .sec-head h2,html[lang="id"] .sec-head h2{letter-spacing:.03em}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
@@ -80,7 +97,7 @@ section{padding:72px 0 8px}
 .sec-head .no{margin-left:auto;color:var(--accent);font-weight:900;letter-spacing:.2em}
 
 /* song */
-.song{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:44px;align-items:start}
+.song{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:44px;align-items:start}
 .cover{border-radius:6px;box-shadow:0 24px 60px rgba(10,20,16,.28);width:100%}
 .cover-cap{font-size:12px;color:var(--muted);letter-spacing:.18em;margin-top:12px;text-align:center}
 .song-thumb{margin:30px 0 0}
@@ -122,6 +139,7 @@ section{padding:72px 0 8px}
 .lyrics .lyrics-hint{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:12.5px;line-height:1.7;color:var(--muted);letter-spacing:.08em;margin:0 0 18px}
 .lyrics .lyric-part{margin:0 0 1.5em}
 .lyrics .lyric-part:last-child{margin-bottom:0}
+.lyric-static{display:block;padding:7px 12px;font-family:"Noto Serif JP",serif;font-size:16.5px;line-height:1.85}
 .lyric-line{display:block;width:100%;text-align:left;background:transparent;border:0;
   border-radius:8px;padding:7px 12px;margin:0 -12px;width:calc(100% + 24px);
   font-family:"Noto Serif JP",serif;font-size:16.5px;line-height:1.85;color:var(--ink)}
@@ -183,7 +201,9 @@ section{padding:72px 0 8px}
   border-radius:999px;padding:9px 4px;letter-spacing:.18em;text-indent:.18em;
   font-weight:700;font-size:13px;min-width:0;white-space:nowrap;text-align:center}
 .member-tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.member{display:grid;grid-template-columns:1.55fr 1fr;gap:40px;align-items:start}
+.member{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:40px;align-items:start}
+.member>*{min-width:0}
+.member-art{min-width:0;max-width:100%}
 .sheet{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
   padding:0;width:100%;text-align:left}
 .sheet img{width:100%}
@@ -248,7 +268,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
 @media (max-width:820px){
   section{padding-top:52px}
-  .song,.member{grid-template-columns:1fr;gap:28px}
+  .song,.member{grid-template-columns:minmax(0,1fr);gap:28px}
   .cover{max-width:440px;margin:0 auto}
   .thumbs{gap:8px}
   .thumbs span{letter-spacing:.12em;font-size:10px}
@@ -284,7 +304,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
 <header class="hero">
   <div class="hero-photo">
-    <img src="assets/oru-five-members.jpg"
+    <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
          alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO">
   </div>
   <div class="hero-bar">
@@ -295,10 +315,16 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
         <a href="#album" data-i18n="navAlbum">アルバム</a>
         <a href="#members" data-i18n="navMembers">メンバー</a>
       </div>
-      <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="言語 / Language">
-        <button type="button" data-lang="ja" aria-pressed="true">JP</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="id" aria-pressed="false">ID</button>
+      <div class="nav-tools">
+        <div class="lang-switch" role="group" data-i18n-aria="language" aria-label="言語 / Language">
+          <button type="button" data-lang="ja" aria-pressed="true">JP</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+        <button class="share-btn" id="shareBtn" type="button" data-i18n-aria="share" aria-label="共有">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="10.7" x2="15.4" y2="6.3"></line><line x1="8.6" y1="13.3" x2="15.4" y2="17.7"></line></svg>
+          <span data-i18n="share">共有</span>
+        </button>
       </div>
     </nav>
     <div class="hero-inner">
@@ -327,7 +353,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
     <div class="song">
       <div>
         <figure style="margin:0">
-          <img class="cover" src="assets/kawaranai-rizumu-thumbnail.jpg"
+          <img class="cover" src="assets/kawaranai-rizumu-thumbnail.jpg" data-i18n-alt="track1Alt"
                alt="変わらないリズム YouTubeサムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿">
           <figcaption class="cover-cap" data-i18n="thumbnail">サムネイル / THUMBNAIL</figcaption>
         </figure>
@@ -356,7 +382,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
           <div><dt data-i18n="metaArtist">アーティスト</dt><dd>ORU</dd></div>
           <div><dt data-i18n="metaAlbum">アルバム</dt><dd>まだ生きている（Mada Ikiteiru）</dd></div>
           <div><dt data-i18n="metaTrack">トラック</dt><dd>1 / 5</dd></div>
-          <div><dt data-i18n="metaGenre">ジャンル</dt><dd>Japanese Pop Rock</dd></div>
+          <div><dt data-i18n="metaGenre">ジャンル</dt><dd data-i18n="genre">ジャパニーズ・ポップロック</dd></div>
           <div><dt data-i18n="metaYear">年 YEAR</dt><dd>2026</dd></div>
           <div><dt data-i18n="metaLength">長さ LENGTH</dt><dd>3:46</dd></div>
         </dl>
@@ -373,7 +399,71 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
         <button class="romaji-toggle" id="romajiToggle" type="button" aria-pressed="false">ローマ字を表示</button>
       </div>
       <p class="lyrics-hint" id="lyricsHint"></p>
-      <div id="lyricsBody"></div>
+      <div id="lyricsBody">
+        <div class="lyric-part">
+          <span class="lyric-static">重い体を引きずって</span>
+          <span class="lyric-static">喉を通らない　冷めたご飯</span>
+          <span class="lyric-static">震える膝が　もう支えきれない</span>
+          <span class="lyric-static">空っぽの骨が　軋んで泣く</span>
+          <span class="lyric-static">散らかった毎日　同じ景色の繰り返し</span>
+          <span class="lyric-static">ニュースの向こうで　世界が揺れている</span>
+          <span class="lyric-static">笑いたいのに　ため息が出る</span>
+          <span class="lyric-static">泣きたい夜にも　明日は来る</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">Duet melody 秘めるハーモニー</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">それでも朝は来る　心臓は鳴る</span>
+          <span class="lyric-static">震える手で　光を掴め</span>
+          <span class="lyric-static">負けたくない　でも休みたい</span>
+          <span class="lyric-static">矛盾を抱えて　今日も走る</span>
+          <span class="lyric-static">小さな幸せが　胸を温める</span>
+          <span class="lyric-static">それだけで　まだ生きていける</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">深夜の帰り道　街の灯り</span>
+          <span class="lyric-static">誰かの成功が　画面で光る</span>
+          <span class="lyric-static">比べて落ちて　自分を責めて</span>
+          <span class="lyric-static">それでも腹は減る　笑えてくる</span>
+          <span class="lyric-static">温かいご飯と　何気ない声</span>
+          <span class="lyric-static">今日という日は　悪くなかった</span>
+          <span class="lyric-static">悔しさと希望が　胸でぶつかる</span>
+          <span class="lyric-static">倒れそうでも　足は前へ進む</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">秘めるハーモニー</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">それでも朝は来る　心臓は鳴る</span>
+          <span class="lyric-static">震える手で　光を掴め</span>
+          <span class="lyric-static">負けたくない　でも休みたい</span>
+          <span class="lyric-static">矛盾を抱えて　今日も走る</span>
+          <span class="lyric-static">小さな幸せが　胸を温める</span>
+          <span class="lyric-static">それだけで　まだ生きていける</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">同じ朝　同じ夜　同じため息</span>
+          <span class="lyric-static">止まった時計が　胸を刺す</span>
+          <span class="lyric-static">世界は冷たく　未来は遠い</span>
+          <span class="lyric-static">でも俺の人生は　誰のものでもない</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">それでも朝は来る　心臓は鳴る</span>
+          <span class="lyric-static">震える手で　光を掴め</span>
+          <span class="lyric-static">負けたくない　でも休みたい</span>
+          <span class="lyric-static">矛盾を抱えて　今日も走る</span>
+          <span class="lyric-static">小さな幸せが　胸を温める</span>
+          <span class="lyric-static">それだけで　まだ生きていける</span>
+        </div>
+        <div class="lyric-part">
+          <span class="lyric-static">小さな幸せが　胸を温める</span>
+          <span class="lyric-static">それだけで　まだ生きていける</span>
+          <span class="lyric-static">小さな幸せが　胸を温める</span>
+          <span class="lyric-static">それだけで　まだ生きていける</span>
+          <span class="lyric-static">小さな幸せが　胸を温める</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -394,7 +484,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
     <div class="tracks" id="tracks">
       <div class="track" data-src="assets/kawaranai-rizumu.mp3" data-title="変わらないリズム">
         <div class="no">01</div>
-        <img class="thumb" src="assets/kawaranai-rizumu-thumbnail.jpg" alt="変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿" loading="lazy">
+        <img class="thumb" src="assets/kawaranai-rizumu-thumbnail.jpg" data-i18n-alt="track1Alt" alt="変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿" loading="lazy">
         <div>
           <div class="t-title">変わらないリズム<span class="t-featured" data-i18n="featured">FEATURED</span></div>
           <div class="t-romaji">KAWARANAI RIZUMU — 居る (ORU)</div>
@@ -412,7 +502,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
         <div class="no">02</div>
         <a class="thumb-link" href="https://www.youtube.com/watch?v=JKLs72RH3gs" target="_blank" rel="noopener"
            aria-label="ガラスの塔をYouTubeで聴く">
-          <img class="thumb" src="assets/garasu-no-tou-thumbnail.jpg"
+          <img class="thumb" src="assets/garasu-no-tou-thumbnail.jpg" data-i18n-alt="track2Alt"
                alt="ガラスの塔 サムネイル — 夕焼けのガラスの塔と5人のシルエット" loading="lazy">
         </a>
         <div>
@@ -430,7 +520,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
       <div class="track" data-src="assets/oru-ningen.mp3" data-title="おる人間">
         <div class="no">03</div>
-        <img class="thumb" src="assets/oru-ningen-cover.jpg" alt="おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿" loading="lazy">
+        <img class="thumb" src="assets/oru-ningen-cover.jpg" data-i18n-alt="track3Alt" alt="おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿" loading="lazy">
         <div>
           <div class="t-title">おる人間</div>
           <div class="t-romaji">ORU NINGEN — 居る (ORU)</div>
@@ -446,7 +536,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
       <div class="track" data-src="assets/wasurerareta-koe.mp3" data-title="忘れられた声">
         <div class="no">04</div>
-        <img class="thumb" src="assets/wasurerareta-koe-cover.jpg" alt="忘れられた声 サムネイル — 夕焼けの線路に立つ一人" loading="lazy">
+        <img class="thumb" src="assets/wasurerareta-koe-cover.jpg" data-i18n-alt="track4Alt" alt="忘れられた声 サムネイル — 夕焼けの線路に立つ一人" loading="lazy">
         <div>
           <div class="t-title">忘れられた声</div>
           <div class="t-romaji">WASURERARETA KOE — おる (ORU)</div>
@@ -462,7 +552,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
       <div class="track" data-src="assets/o-yurushi-mukae.mp3" data-title="お許し迎え">
         <div class="no">05</div>
-        <img class="thumb" src="assets/o-yurushi-mukae-thumbnail-final.jpg" alt="お許し迎え サムネイル — ORUの5人が富士山を見つめて草原に座っている" loading="lazy">
+        <img class="thumb" src="assets/o-yurushi-mukae-thumbnail-final.jpg" data-i18n-alt="track5Alt" alt="お許し迎え サムネイル — ORUの5人が富士山を見つめて草原に座っている" loading="lazy">
         <div>
           <div class="t-title">お許し迎え</div>
           <div class="t-romaji">O-YURUSHI MUKAE — おる (ORU)</div>
@@ -487,7 +577,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
     <figure class="group-photo">
       <button id="groupBtn" type="button" data-i18n-aria="enlargeGroup" aria-label="メンバー全員の集合写真を拡大">
-        <img src="assets/oru-five-members.jpg"
+        <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
              alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO">
       </button>
       <figcaption>
@@ -549,6 +639,8 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
   <p class="names">YUI · JUNO · IKKI · REN · SHO</p>
 </footer>
 
+<div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
+
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" data-i18n-aria="lightboxLabel" aria-label="画像拡大">
   <button id="lbClose" type="button" data-i18n-aria="close" aria-label="閉じる">✕</button>
   <img id="lbImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート">
@@ -564,17 +656,17 @@ var I18N = {
     playSong:"曲を聴く", pause:"一時停止", play:"再生", seek:"再生位置",
     song:"楽曲", songSub:"SONG", lyrics:"歌詞", lyricsSub:"LYRICS",
     album:"アルバム", albumSub:"ALBUM / PLAYLIST", members:"メンバー", membersSub:"MEMBERS",
-    coverArt:"ジャケット / COVER ART", thumbnail:"サムネイル / THUMBNAIL",
+    coverArt:"ジャケット", thumbnail:"サムネイル",
     theme:"アルバム『まだ生きている』のオープニング曲。変わらないリズムで、日常を生き続ける歌。",
-    metaTitle:"曲名 TITLE", metaArtist:"アーティスト", metaAlbum:"アルバム", metaTrack:"トラック",
-    metaGenre:"ジャンル", metaYear:"年 YEAR", metaLength:"長さ LENGTH",
-    albumDesc:"Fictional Band : おる (ORU) — Japanese Rock Pop Band for daily life experience. 全5曲。",
-    openPlaylist:"YouTubeプレイリストを開く", featured:"FEATURED",
+    metaTitle:"曲名", metaArtist:"アーティスト", metaAlbum:"アルバム", metaTrack:"トラック",
+    metaGenre:"ジャンル", metaYear:"年", metaLength:"長さ",
+    albumDesc:"フィクションバンド「おる (ORU)」— 日常を歌う日本のロック・ポップバンド。全5曲。",
+    openPlaylist:"YouTubeプレイリストを開く", featured:"注目曲",
     pending:"MP3準備中 — YouTubeで聴けます。",
     albumNote:"最新曲「お許し迎え」はTrack 5です。",
-    allMembers:"メンバー全員", personnel:"PERSONNEL（左から右）— YUI - JUNO - IKKI - REN - SHO",
+    allMembers:"メンバー全員", personnel:"メンバー（左から右）— YUI - JUNO - IKKI - REN - SHO",
     memberSelect:"メンバー選択", enlargeSheet:"キャラクターシートを拡大",
-    sheetHint:"タップで拡大 / TAP TO ENLARGE — CHARACTER SHEET",
+    sheetHint:"タップで拡大 — キャラクターシート",
     enlargeManga:"{name} マンガイラストを拡大",
     artSlider:"リアルとアニメの画像スライダー", prevArt:"前の画像（リアル）", nextArt:"次の画像（アニメ）",
     member:"MEMBER", characterSheet:"キャラクターシート",
@@ -584,7 +676,18 @@ var I18N = {
     playTrack:"{title}を再生", pauseTrack:"{title}を一時停止",
     playOnYouTube:"{title}をYouTubeで再生", watchOnYouTube:"{title}をYouTubeで見る",
     showRomaji:"ローマ字を表示", hideRomaji:"ローマ字を隠す",
-    lyricsHint:"日本語の原詞です。意味は EN / ID で行をタップすると表示されます。"
+    lyricsHint:"日本語の原詞です。ローマ字は上のボタンで表示できます。",
+    docTitle:"ORU — 変わらないリズム", genre:"ジャパニーズ・ポップロック",
+    real:"リアル", anime:"アニメ", share:"共有",
+    shareTitle:"ORU — 変わらないリズム",
+    shareText:"ORU「変わらないリズム」— アルバム『まだ生きている』より",
+    copied:"リンクをコピーしました",
+    heroAlt:"ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO",
+    track1Alt:"変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿",
+    track2Alt:"ガラスの塔 サムネイル — 夕焼けのガラスの塔と5人のシルエット",
+    track3Alt:"おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿",
+    track4Alt:"忘れられた声 サムネイル — 夕焼けの線路に立つ一人",
+    track5Alt:"お許し迎え サムネイル — ORUの5人が富士山を見つめて草原に座っている"
   },
   en: {
     navLabel:"Navigation", language:"Language",
@@ -613,7 +716,18 @@ var I18N = {
     playTrack:"Play {title}", pauseTrack:"Pause {title}",
     playOnYouTube:"Play {title} on YouTube", watchOnYouTube:"Watch {title} on YouTube",
     showRomaji:"Show romaji", hideRomaji:"Hide romaji",
-    lyricsHint:"Original Japanese lyrics — tap a line to see its meaning."
+    lyricsHint:"Original Japanese lyrics — tap a line to see its meaning.",
+    docTitle:"ORU — Kawaranai Rizumu", genre:"Japanese pop rock",
+    real:"REAL", anime:"ANIME", share:"Share",
+    shareTitle:"ORU — Kawaranai Rizumu",
+    shareText:"ORU — Kawaranai Rizumu, from the album Mada Ikiteiru",
+    copied:"Link copied",
+    heroAlt:"ORU group photo — five members in black holding their instruments, seen from behind. Left to right: YUI, JUNO, IKKI, REN, SHO; SHO on the far right holds a snare and drumsticks",
+    track1Alt:"Kawaranai Rizumu thumbnail — the five members from behind, looking at Tokyo Tower at sunset",
+    track2Alt:"Garasu no Tou thumbnail — a glass tower at sunset with the silhouettes of the five members",
+    track3Alt:"Oru Ningen thumbnail — the five members from behind in a night alley",
+    track4Alt:"Wasurerareta Koe thumbnail — one person standing on railway tracks at sunset",
+    track5Alt:"O-Yurushi Mukae thumbnail — the five ORU members sitting in a meadow, looking at Mt. Fuji"
   },
   id: {
     navLabel:"Navigasi", language:"Bahasa / Language",
@@ -642,7 +756,18 @@ var I18N = {
     playTrack:"Putar {title}", pauseTrack:"Jeda {title}",
     playOnYouTube:"Putar {title} di YouTube", watchOnYouTube:"Tonton {title} di YouTube",
     showRomaji:"Tampilkan Romaji", hideRomaji:"Sembunyikan Romaji",
-    lyricsHint:"Lirik asli bahasa Jepang — ketuk baris untuk melihat artinya."
+    lyricsHint:"Lirik asli bahasa Jepang — ketuk baris untuk melihat artinya.",
+    docTitle:"ORU — Kawaranai Rizumu", genre:"Pop rock Jepang",
+    real:"REAL", anime:"ANIME", share:"Bagikan",
+    shareTitle:"ORU — Kawaranai Rizumu",
+    shareText:"ORU — Kawaranai Rizumu, dari album Mada Ikiteiru",
+    copied:"Tautan tersalin",
+    heroAlt:"Foto grup ORU — lima anggota berpakaian hitam memegang instrumen, tampak dari belakang. Kiri ke kanan: YUI, JUNO, IKKI, REN, SHO; SHO di paling kanan memegang snare dan stik drum",
+    track1Alt:"Thumbnail Kawaranai Rizumu — lima anggota dari belakang memandang Menara Tokyo saat matahari terbenam",
+    track2Alt:"Thumbnail Garasu no Tou — menara kaca saat matahari terbenam dengan siluet lima anggota",
+    track3Alt:"Thumbnail Oru Ningen — lima anggota dari belakang di gang malam hari",
+    track4Alt:"Thumbnail Wasurerareta Koe — satu orang berdiri di rel kereta saat matahari terbenam",
+    track5Alt:"Thumbnail O-Yurushi Mukae — lima anggota ORU duduk di padang rumput memandang Gunung Fuji"
   }
 };
 var lang = "ja";
@@ -754,58 +879,63 @@ var members = [
   {name:"YUI", roleJp:"メインボーカル / ギター", role:"MAIN VOCALIST · GUITARIST",
    roleEn:"Main vocalist / Guitar", roleId:"Vokalis utama / Gitar",
    img:"assets/yui-character-sheet.jpg", manga:"assets/yui-manga-front.webp",
-   mangaCaption:{ja:"マンガイラスト（正面）— 黒のIbanezギター / MANGA ILLUSTRATION",
+   mangaCaption:{ja:"マンガイラスト（正面）— 黒のIbanezギター",
      en:"Manga illustration (front view) — black Ibanez guitar",
      id:"Ilustrasi manga (tampak depan) — gitar Ibanez hitam"},
    mangaAlt:{ja:"YUI マンガイラスト — 富士山を背に黒のIbanezギターを持つ正面姿、白黒漫画風",
      en:"YUI manga illustration — front view holding a black Ibanez guitar with Mt. Fuji behind her, black-and-white manga style",
      id:"Ilustrasi manga YUI — tampak depan memegang gitar Ibanez hitam dengan Gunung Fuji di belakang, gaya komik hitam-putih"},
-   facts:["ロングブラックヘア / Long black hair","黒Tシャツ・黒パンツ / Black T-shirt, black pants",
-          "黒のエレキギター（Ibanez）/ Black electric guitar (Ibanez)","顔はほとんど見えない — 後ろ姿中心 / Face barely visible, back views"]},
+   facts:{ja:["ロングブラックヘア","黒Tシャツ・黒パンツ","黒のエレキギター（Ibanez）","顔はほとんど見えない — 後ろ姿中心"],
+          en:["Long black hair","Black T-shirt and black pants","Black electric guitar (Ibanez)","Face barely visible — mostly back views"],
+          id:["Rambut hitam panjang","Kaos hitam dan celana hitam","Gitar elektrik hitam (Ibanez)","Wajah hampir tak terlihat — dominan tampak belakang"]}},
   {name:"JUNO", roleJp:"ベース", role:"BASSIST",
    roleEn:"Bass", roleId:"Bass",
    img:"assets/juno-character-sheet.jpg", manga:"assets/juno-manga-front.webp",
-   mangaCaption:{ja:"マンガイラスト（正面）— ベース / MANGA ILLUSTRATION",
+   mangaCaption:{ja:"マンガイラスト（正面）— ベース",
      en:"Manga illustration (front view) — bass",
      id:"Ilustrasi manga (tampak depan) — bass"},
    mangaAlt:{ja:"JUNO マンガイラスト — ベースを持つ正面姿、白黒漫画風",
      en:"JUNO manga illustration — front view holding a bass, black-and-white manga style",
      id:"Ilustrasi manga JUNO — tampak depan memegang bass, gaya komik hitam-putih"},
-   facts:["ショートブラックヘア / Short natural black hair","オールブラック・ルーズフィット / All black, loose fit",
-          "6弦ベース・マットブラック / 6-string bass, matte black"]},
+   facts:{ja:["ショートブラックヘア","オールブラック・ルーズフィット","6弦ベース・マットブラック"],
+          en:["Short natural black hair","All black, loose fit","6-string bass, matte black"],
+          id:["Rambut hitam pendek alami","Serba hitam, potongan longgar","Bass 6 senar, hitam matte"]}},
   {name:"IKKI", roleJp:"リードギター", role:"LEAD GUITARIST",
    roleEn:"Lead guitar", roleId:"Gitar utama",
    img:"assets/ikki-character-sheet.jpg", manga:"assets/ikki-manga-front.webp",
-   mangaCaption:{ja:"マンガイラスト（正面）— Fender Stratocaster / MANGA ILLUSTRATION",
+   mangaCaption:{ja:"マンガイラスト（正面）— Fender Stratocaster",
      en:"Manga illustration (front view) — Fender Stratocaster",
      id:"Ilustrasi manga (tampak depan) — Fender Stratocaster"},
    mangaAlt:{ja:"IKKI マンガイラスト — Fender Stratocasterを持つ正面姿、白黒漫画風",
      en:"IKKI manga illustration — front view holding a Fender Stratocaster, black-and-white manga style",
      id:"Ilustrasi manga IKKI — tampak depan memegang Fender Stratocaster, gaya komik hitam-putih"},
-   facts:["身長 174cm / Height 174cm","ミディアムロングの黒髪 / Medium-long black hair",
-          "オールブラック / All-black styling","Fender Stratocaster — Black / Maple Neck"]},
+   facts:{ja:["身長 174cm","ミディアムロングの黒髪","オールブラック","Fender Stratocaster — ブラック / メイプルネック"],
+          en:["Height 174 cm","Medium-long black hair","All-black styling","Fender Stratocaster — black, maple neck"],
+          id:["Tinggi 174 cm","Rambut hitam medium panjang","Gaya serba hitam","Fender Stratocaster — hitam, neck maple"]}},
   {name:"REN", roleJp:"リズムギター / セカンドボーカル", role:"RHYTHM GUITAR · SECONDARY VOCALIST",
    roleEn:"Rhythm guitar / Second vocalist", roleId:"Gitar ritme / Vokal kedua",
    img:"assets/ren-character-sheet.jpg", manga:"assets/ren-manga-front.webp",
-   mangaCaption:{ja:"マンガイラスト（正面）— ギター / MANGA ILLUSTRATION",
+   mangaCaption:{ja:"マンガイラスト（正面）— ギター",
      en:"Manga illustration (front view) — guitar",
      id:"Ilustrasi manga (tampak depan) — gitar"},
    mangaAlt:{ja:"REN マンガイラスト — ギターを持つ正面姿、白黒漫画風",
      en:"REN manga illustration — front view holding a guitar, black-and-white manga style",
      id:"Ilustrasi manga REN — tampak depan memegang gitar, gaya komik hitam-putih"},
-   facts:["身長 176cm / Height 176cm","肩までの黒髪 / Shoulder-length black hair",
-          "オールブラック / Black outfit","ブレスレットひとつ / One bracelet"]},
+   facts:{ja:["身長 176cm","肩までの黒髪","オールブラック","ブレスレットひとつ"],
+          en:["Height 176 cm","Shoulder-length black hair","Black outfit","One bracelet"],
+          id:["Tinggi 176 cm","Rambut hitam sebahu","Busana hitam","Satu gelang"]}},
   {name:"SHO", roleJp:"ドラム", role:"DRUMMER",
    roleEn:"Drums", roleId:"Drum",
    img:"assets/sho-character-sheet.jpg", manga:"assets/sho-manga-front.webp",
-   mangaCaption:{ja:"マンガイラスト（正面）— ドラム / MANGA ILLUSTRATION",
+   mangaCaption:{ja:"マンガイラスト（正面）— ドラム",
      en:"Manga illustration (front view) — drums",
      id:"Ilustrasi manga (tampak depan) — drum"},
    mangaAlt:{ja:"SHO マンガイラスト — ドラムスティックを持つ正面姿、白黒漫画風",
      en:"SHO manga illustration — front view holding drumsticks, black-and-white manga style",
      id:"Ilustrasi manga SHO — tampak depan memegang stik drum, gaya komik hitam-putih"},
-   facts:["身長 178cm / Height 178cm","ショートブラックヘア / Short black hair",
-          "オールブラック / All black","ドラムスティック 5A / Drumsticks 5A"]}
+   facts:{ja:["身長 178cm","ショートブラックヘア","オールブラック","ドラムスティック 5A"],
+          en:["Height 178 cm","Short black hair","All black","Drumsticks 5A"],
+          id:["Tinggi 178 cm","Rambut hitam pendek","Serba hitam","Stik drum 5A"]}}
 ];
 
 var tabs = document.getElementById("tabs");
@@ -879,7 +1009,7 @@ function select(i){
   document.getElementById("mangaBtn").setAttribute("aria-label",
     t("enlargeManga").replace("{name}", m.name));
   var ul = document.getElementById("mFacts"); ul.innerHTML = "";
-  m.facts.forEach(function(f){
+  (m.facts[lang] || m.facts.ja).forEach(function(f){
     var li = document.createElement("li"); li.textContent = f; ul.appendChild(li);
   });
   Array.prototype.forEach.call(tabs.children, function(b, j){
@@ -1113,10 +1243,17 @@ function applyLanguage(next){
   document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
     el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
   });
+  document.querySelectorAll("[data-i18n-alt]").forEach(function(el){
+    el.alt = t(el.getAttribute("data-i18n-alt"));
+  });
+  document.title = t("docTitle");
+  document.getElementById("pillReal").textContent = t("real");
+  document.getElementById("pillAnime").textContent = t("anime");
   document.querySelectorAll(".lang-switch button").forEach(function(b){
     b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
   });
-  document.getElementById("themeId").style.display = (lang === "ja") ? "" : "none";
+  /* theme line above already follows the selected language */
+  document.getElementById("themeId").style.display = "none";
   heroLabel.textContent = audio.paused ? t("playSong") : t("pause");
   playBtn.setAttribute("aria-label", audio.paused ? t("play") : t("pause"));
   document.querySelectorAll("#tracks .track").forEach(function(row){
@@ -1138,10 +1275,83 @@ function applyLanguage(next){
   renderLyrics();
   select(current);
 }
+/* ---------- language via query string: ?lang=jp | en | id ----------
+   Internal code for Japanese stays "ja" (html lang); the query
+   value the user shares is "jp". Switching updates the query
+   without a reload (pushState), so back/forward also work. */
+function langFromQuery(){
+  try {
+    var v = new URLSearchParams(window.location.search).get("lang");
+    if (!v) return null;
+    v = v.toLowerCase();
+    if (v === "jp" || v === "ja") return "ja";
+    if (v === "en" || v === "id") return v;
+    return null;
+  } catch (e) { return null; }
+}
+function queryForLang(l){ return l === "ja" ? "jp" : l; }
+function syncQuery(l, push){
+  try {
+    var params = new URLSearchParams(window.location.search);
+    params.set("lang", queryForLang(l));
+    var url = window.location.pathname + "?" + params.toString() + window.location.hash;
+    if (push) window.history.pushState({lang:l}, "", url);
+    else window.history.replaceState({lang:l}, "", url);
+  } catch (e) { /* sandboxed frame: language still switches in-page */ }
+}
 document.querySelectorAll(".lang-switch button").forEach(function(b){
-  b.addEventListener("click", function(){ applyLanguage(b.getAttribute("data-lang")); });
+  b.addEventListener("click", function(){
+    var next = b.getAttribute("data-lang");
+    if (next === lang) return;
+    applyLanguage(next);
+    syncQuery(next, true);
+  });
 });
-applyLanguage("ja");
+window.addEventListener("popstate", function(){
+  applyLanguage(langFromQuery() || "ja");
+});
+var initialLang = langFromQuery() || "ja";
+applyLanguage(initialLang);
+syncQuery(initialLang, false);
+
+/* ---------- share: canonical URL carrying the active ?lang= ---------- */
+var SHARE_BASE = "https://oru-official.vercel.app/";
+var shareToast = document.getElementById("shareToast");
+var shareToastTimer = null;
+function showShareToast(msg){
+  shareToast.textContent = msg;
+  shareToast.classList.add("show");
+  if (shareToastTimer) clearTimeout(shareToastTimer);
+  shareToastTimer = setTimeout(function(){ shareToast.classList.remove("show"); }, 2400);
+}
+function copyShareLink(url){
+  function done(){ showShareToast(t("copied")); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(); });
+  } else { fallbackCopy(); }
+  function fallbackCopy(){
+    var ta = document.createElement("textarea");
+    ta.value = url;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { showShareToast(url); }
+    document.body.removeChild(ta);
+  }
+}
+document.getElementById("shareBtn").addEventListener("click", function(){
+  var url = SHARE_BASE + "?lang=" + queryForLang(lang);
+  if (navigator.share) {
+    navigator.share({title:t("shareTitle"), text:t("shareText"), url:url})
+      .catch(function(err){
+        if (err && err.name === "AbortError") return;
+        copyShareLink(url);
+      });
+  } else {
+    copyShareLink(url);
+  }
+});
 </script>
 </body>
 </html>
