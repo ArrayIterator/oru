@@ -61,20 +61,27 @@ a{color:inherit}
 .ghost{display:inline-flex;align-items:center;min-height:44px;padding:10px 22px;border-radius:999px;
   border:1px solid rgba(255,255,255,.75);color:#fff;text-decoration:none;letter-spacing:.12em;font-size:13px;
   background:rgba(10,16,15,.25);backdrop-filter:blur(4px)}
-.top-nav{max-width:1120px;margin:0 auto;padding:18px 20px 0;display:flex;flex-wrap:wrap;
-  gap:12px 20px;align-items:center;justify-content:space-between}
-.nav-links{display:flex;flex-wrap:wrap;gap:6px}
+/* lang + share sit dead-center (between), in fixed-width boxes, so
+   switching JP/EN/ID never moves them: the 1fr side columns stay equal
+   however wide the nav links get, and the share label (共有 / Share /
+   Bagikan) always fits the same 132px button */
+.top-nav{max-width:1120px;margin:0 auto;padding:18px 20px 0;display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px 20px;align-items:center}
+.nav-links{display:flex;flex-wrap:wrap;gap:6px;justify-self:start}
 .nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;
   color:#fff;text-decoration:none;letter-spacing:.12em;font-size:13px;font-weight:700}
 .nav-links a:hover{background:rgba(255,255,255,.14)}
-.lang-switch{display:inline-grid;grid-template-columns:repeat(3,1fr);flex:0 0 auto;
+.lang-switch{display:inline-grid;grid-template-columns:repeat(3,56px);flex:none;
   border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:3px;gap:2px}
 .lang-switch button{border:0;background:transparent;color:#fff;border-radius:999px;
-  min-width:56px;padding:6px 0;text-align:center;text-indent:.14em;
+  width:56px;padding:6px 0;text-align:center;text-indent:.14em;
   font-size:12px;font-weight:900;letter-spacing:.14em}
 .lang-switch button[aria-pressed="true"]{background:#fff;color:#101312}
-.nav-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
-.share-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;
+.nav-tools{grid-column:2;justify-self:center;display:flex;flex-wrap:nowrap;
+  gap:10px;align-items:center}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:132px;flex:none;white-space:nowrap;min-height:52px;padding:8px 12px;
   border-radius:999px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;
   font-size:12px;font-weight:900;letter-spacing:.14em}
 .share-btn:hover{background:rgba(255,255,255,.14)}
@@ -157,7 +164,6 @@ section{padding:72px 0 8px}
 .album-head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:30px}
 .album-head h3{font-family:"Noto Serif JP",serif;font-size:clamp(32px,6vw,48px);margin:0;line-height:1.25}
 .album-head .romaji{letter-spacing:.44em;color:var(--muted);font-size:12px;margin:6px 0 0;font-weight:700}
-.album-head .desc{color:var(--muted);font-size:14px;margin:10px 0 0;max-width:560px}
 .yt-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 26px;border-radius:999px;
   background:var(--accent);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.1em;font-size:14px;white-space:nowrap}
 .tracks{border-top:1px solid var(--line)}
@@ -266,6 +272,28 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 .lightbox button{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;
   border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:#fff;font-size:20px}
 
+@media (max-width:1060px){
+  /* links on their own row, lang + share centered under them —
+     still fixed width, so nothing shifts when the language changes */
+  .top-nav{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:12px}
+  .nav-links{justify-self:center;justify-content:center}
+  .nav-tools{grid-column:1}
+}
+@media (max-width:400px){
+  /* keep the links on one row in every language, so the centered
+     lang + share row below them never jumps up or down */
+  .nav-links{flex-wrap:nowrap}
+  .top-nav .nav-links a{padding:8px;font-size:12.5px;letter-spacing:.06em;white-space:nowrap}
+  .lang-switch{grid-template-columns:repeat(3,50px)}
+  .lang-switch button{width:50px}
+  .nav-tools{gap:8px}
+  .share-btn{width:124px}
+}
+@media (max-width:340px){
+  .lang-switch{grid-template-columns:repeat(3,46px)}
+  .lang-switch button{width:46px}
+  .share-btn{width:116px;padding:8px 10px;letter-spacing:.1em}
+}
 @media (max-width:820px){
   section{padding-top:52px}
   .song,.member{grid-template-columns:minmax(0,1fr);gap:28px}
@@ -476,7 +504,6 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
       <div>
         <h3>まだ生きている</h3>
         <p class="romaji">MADA IKITEIRU — ORU</p>
-        <p class="desc" data-i18n="albumDesc">Fictional Band : おる (ORU) — Japanese Rock Pop Band for daily life experience. 全5曲。</p>
       </div>
       <a class="yt-btn" href="https://youtube.com/playlist?list=PLLxSmKmHtoRw" target="_blank" rel="noopener">
         ▶ <span data-i18n="openPlaylist">YouTubeプレイリストを開く</span></a>
@@ -661,7 +688,6 @@ var I18N = {
     theme:"アルバム『まだ生きている』のオープニング曲。変わらないリズムで、日常を生き続ける歌。",
     metaTitle:"曲名", metaArtist:"アーティスト", metaAlbum:"アルバム", metaTrack:"トラック",
     metaGenre:"ジャンル", metaYear:"年", metaLength:"長さ",
-    albumDesc:"フィクションバンド「おる (ORU)」— 日常を歌う日本のロック・ポップバンド。全5曲。",
     openPlaylist:"YouTubeプレイリストを開く", featured:"注目曲",
     pending:"MP3準備中 — YouTubeで聴けます。",
     albumNote:"最新曲「お許し迎え」はTrack 5です。",
@@ -701,7 +727,6 @@ var I18N = {
     theme:"The opening track of “まだ生きている” — keeping on living everyday life to an unchanging rhythm.",
     metaTitle:"TITLE", metaArtist:"ARTIST", metaAlbum:"ALBUM", metaTrack:"TRACK",
     metaGenre:"GENRE", metaYear:"YEAR", metaLength:"LENGTH",
-    albumDesc:"Fictional band おる (ORU) — a Japanese rock-pop band about everyday life. Five tracks.",
     openPlaylist:"Open the YouTube playlist", featured:"FEATURED",
     pending:"MP3 coming soon — play it on YouTube.",
     albumNote:"The latest track, お許し迎え, is Track 5.",
@@ -741,7 +766,6 @@ var I18N = {
     theme:"Lagu pembuka album “まだ生きている” — tetap hidup menjalani keseharian dengan ritme yang tak berubah.",
     metaTitle:"JUDUL", metaArtist:"ARTIS", metaAlbum:"ALBUM", metaTrack:"TRACK",
     metaGenre:"GENRE", metaYear:"TAHUN", metaLength:"DURASI",
-    albumDesc:"Band fiksi おる (ORU) — band rock-pop Jepang tentang pengalaman hidup sehari-hari. Lima lagu.",
     openPlaylist:"Buka playlist YouTube", featured:"UNGGULAN",
     pending:"MP3 segera hadir — putar lewat YouTube.",
     albumNote:"Lagu terakhir, お許し迎え, adalah Track 5.",
