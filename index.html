@@ -40,9 +40,9 @@ a{color:inherit}
 .hero-photo{max-width:1280px;margin:0 auto}
 .hero-photo img{width:100%;height:auto}
 /* height scale over the group photo: one horizontal line at each
-   member's height with a name + cm label; SHO 178cm is the top
-   benchmark line, the others step down by their own height and
-   YUI's line sits lowest (shortest, no cm given) */
+   member's height with a name + cm label; NAWA!! 180 Ganyeng dewe
+   is the top benchmark line, above SHO 178cm, the others step down
+   by their own height and YUI's line sits lowest (shortest, no cm) */
 .height-chart{position:relative}
 .height-chart>img{width:100%}
 .height-scale{position:absolute;inset:0;pointer-events:none}
@@ -56,6 +56,13 @@ a{color:inherit}
 .h-tag span{display:block;font-size:clamp(9px,1.4vw,12px);font-weight:700;
   color:var(--accent);font-variant-numeric:tabular-nums}
 .h-tag.top{border-color:var(--accent)}
+/* NAWA's tag is one line on the highest line, centered over the
+   group, so it stays inside the photo at phone width too */
+.h-tag.nawa{background:var(--accent);border-color:var(--accent);color:#fff;
+  padding:3px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(179,56,44,.35)}
+.h-tag.nawa b{display:inline;font-size:clamp(10px,1.6vw,13px)}
+.h-tag.nawa span{display:inline;margin-left:7px;color:#fff;
+  font-size:clamp(10px,1.6vw,13px);letter-spacing:.02em}
 .hero-bar{background:var(--dark);color:#fff}
 .hero-inner{width:100%;max-width:1120px;margin:0 auto;padding:26px 20px 40px;
   display:flex;flex-wrap:nowrap;gap:20px 44px;align-items:flex-end;justify-content:space-between}
@@ -277,7 +284,7 @@ section{padding:72px 0 8px}
   letter-spacing:.3em;padding:8px 0 8px 4px;text-align:center}
 
 footer{margin-top:84px;background:var(--dark);color:#e9ebe6;padding:52px 0 64px;text-align:center}
-footer .f-logo{font-size:34px;font-weight:900;letter-spacing:.6em;padding-left:.6em}
+footer .f-logo{font-size:34px;font-weight:900;letter-spacing:.18em;padding-left:.18em}
 footer p{margin:10px 0 0;font-size:13px;opacity:.75;letter-spacing:.14em}
 footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
@@ -351,18 +358,20 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
   <div class="hero-photo">
     <div class="height-chart">
       <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
-           alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：SHO 178cm、REN 176cm、IKKI 174cm、JUNO 173cm、YUIが一番小さい">
+           alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：一番上の線はNAWA!! 180 Ganyeng dewe 😎、その下にSHO 178cm、REN 176cm、IKKI 174cm、JUNO 173cm、YUIが一番小さい">
       <div class="height-scale" aria-hidden="true">
           <i class="h-line" style="top:20.1%"></i>
           <i class="h-line" style="top:11.7%"></i>
           <i class="h-line" style="top:10.7%"></i>
           <i class="h-line" style="top:8.7%"></i>
-          <i class="h-line top" style="top:6.7%"></i>
+          <i class="h-line" style="top:6.7%"></i>
+          <i class="h-line top" style="top:4.7%"></i>
           <span class="h-tag" style="top:20.1%;left:19.1%"><b>YUI</b></span>
           <span class="h-tag" style="top:11.7%;left:33.2%"><b>JUNO</b><span>173 cm</span></span>
           <span class="h-tag" style="top:10.7%;left:50%"><b>IKKI</b><span>174 cm</span></span>
           <span class="h-tag" style="top:8.7%;left:66%"><b>REN</b><span>176 cm</span></span>
-          <span class="h-tag top" style="top:6.7%;left:82.4%"><b>SHO</b><span>178 cm</span></span>
+          <span class="h-tag" style="top:6.7%;left:82.4%"><b>SHO</b><span>178 cm</span></span>
+          <span class="h-tag top nawa" style="top:4.7%;left:50%"><b>NAWA!!</b><span>180 Ganyeng dewe 😎</span></span>
         </div>
     </div>
   </div>
@@ -638,18 +647,20 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
       <button id="groupBtn" type="button" data-i18n-aria="enlargeGroup" aria-label="メンバー全員の集合写真を拡大">
         <span class="height-chart" style="display:block">
           <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
-               alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：SHO 178cm、REN 176cm、IKKI 174cm、JUNO 173cm、YUIが一番小さい">
+               alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：一番上の線はNAWA!! 180 Ganyeng dewe 😎、その下にSHO 178cm、REN 176cm、IKKI 174cm、JUNO 173cm、YUIが一番小さい">
           <div class="height-scale" aria-hidden="true">
           <i class="h-line" style="top:20.1%"></i>
           <i class="h-line" style="top:11.7%"></i>
           <i class="h-line" style="top:10.7%"></i>
           <i class="h-line" style="top:8.7%"></i>
-          <i class="h-line top" style="top:6.7%"></i>
+          <i class="h-line" style="top:6.7%"></i>
+          <i class="h-line top" style="top:4.7%"></i>
           <span class="h-tag" style="top:20.1%;left:19.1%"><b>YUI</b></span>
           <span class="h-tag" style="top:11.7%;left:33.2%"><b>JUNO</b><span>173 cm</span></span>
           <span class="h-tag" style="top:10.7%;left:50%"><b>IKKI</b><span>174 cm</span></span>
           <span class="h-tag" style="top:8.7%;left:66%"><b>REN</b><span>176 cm</span></span>
-          <span class="h-tag top" style="top:6.7%;left:82.4%"><b>SHO</b><span>178 cm</span></span>
+          <span class="h-tag" style="top:6.7%;left:82.4%"><b>SHO</b><span>178 cm</span></span>
+          <span class="h-tag top nawa" style="top:4.7%;left:50%"><b>NAWA!!</b><span>180 Ganyeng dewe 😎</span></span>
         </div>
         </span>
       </button>
@@ -707,8 +718,7 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 </main>
 
 <footer>
-  <div class="f-logo">ORU</div>
-  <p class="serif">まだ生きている</p>
+  <div class="f-logo serif">おる (ORU)</div>
   <p class="names">YUI · JUNO · IKKI · REN · SHO</p>
 </footer>
 
@@ -754,7 +764,7 @@ var I18N = {
     shareTitle:"ORU — 変わらないリズム",
     shareText:"ORU「変わらないリズム」— アルバム『まだ生きている』より",
     copied:"リンクをコピーしました",
-    heroAlt:"ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：SHO 178cm、REN 176cm、IKKI 174cm、JUNO 173cm、YUIが一番小さい",
+    heroAlt:"ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：一番上の線はNAWA!! 180 Ganyeng dewe 😎、その下にSHO 178cm、REN 176cm、IKKI 174cm、JUNO 173cm、YUIが一番小さい",
     track1Alt:"変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿",
     track2Alt:"ガラスの塔 サムネイル — 夕焼けのガラスの塔と5人のシルエット",
     track3Alt:"おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿",
@@ -793,7 +803,7 @@ var I18N = {
     shareTitle:"ORU — Kawaranai Rizumu",
     shareText:"ORU — Kawaranai Rizumu, from the album Mada Ikiteiru",
     copied:"Link copied",
-    heroAlt:"ORU group photo — five members in black holding their instruments, seen from behind. Left to right: YUI, JUNO, IKKI, REN, SHO; SHO on the far right holds a snare and drumsticks. Height guide lines: SHO 178 cm, REN 176 cm, IKKI 174 cm, JUNO 173 cm, YUI the shortest",
+    heroAlt:"ORU group photo — five members in black holding their instruments, seen from behind. Left to right: YUI, JUNO, IKKI, REN, SHO; SHO on the far right holds a snare and drumsticks. Height guide lines: the highest line reads NAWA!! 180 Ganyeng dewe 😎, above SHO 178 cm, REN 176 cm, IKKI 174 cm, JUNO 173 cm, YUI the shortest",
     track1Alt:"Kawaranai Rizumu thumbnail — the five members from behind, looking at Tokyo Tower at sunset",
     track2Alt:"Garasu no Tou thumbnail — a glass tower at sunset with the silhouettes of the five members",
     track3Alt:"Oru Ningen thumbnail — the five members from behind in a night alley",
@@ -832,7 +842,7 @@ var I18N = {
     shareTitle:"ORU — Kawaranai Rizumu",
     shareText:"ORU — Kawaranai Rizumu, dari album Mada Ikiteiru",
     copied:"Tautan tersalin",
-    heroAlt:"Foto grup ORU — lima anggota berpakaian hitam memegang instrumen, tampak dari belakang. Kiri ke kanan: YUI, JUNO, IKKI, REN, SHO; SHO di paling kanan memegang snare dan stik drum. Garis penanda tinggi: SHO 178 cm, REN 176 cm, IKKI 174 cm, JUNO 173 cm, YUI paling pendek",
+    heroAlt:"Foto grup ORU — lima anggota berpakaian hitam memegang instrumen, tampak dari belakang. Kiri ke kanan: YUI, JUNO, IKKI, REN, SHO; SHO di paling kanan memegang snare dan stik drum. Garis penanda tinggi: garis paling atas bertuliskan NAWA!! 180 Ganyeng dewe 😎, di atas SHO 178 cm, REN 176 cm, IKKI 174 cm, JUNO 173 cm, YUI paling pendek",
     track1Alt:"Thumbnail Kawaranai Rizumu — lima anggota dari belakang memandang Menara Tokyo saat matahari terbenam",
     track2Alt:"Thumbnail Garasu no Tou — menara kaca saat matahari terbenam dengan siluet lima anggota",
     track3Alt:"Thumbnail Oru Ningen — lima anggota dari belakang di gang malam hari",
