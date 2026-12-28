@@ -39,6 +39,23 @@ a{color:inherit}
 .hero{background:#fff}
 .hero-photo{max-width:1280px;margin:0 auto}
 .hero-photo img{width:100%;height:auto}
+/* height scale over the group photo: one horizontal line at each
+   member's height with a name + cm label; SHO 178cm is the top
+   benchmark line, the others step down by their own height and
+   YUI's line sits lowest (shortest, no cm given) */
+.height-chart{position:relative}
+.height-chart>img{width:100%}
+.height-scale{position:absolute;inset:0;pointer-events:none}
+.h-line{position:absolute;left:13.5%;right:1.5%;
+  border-top:1.5px dashed rgba(16,19,18,.45)}
+.h-line.top{border-top:2px solid var(--accent)}
+.h-tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  background:rgba(255,255,255,.93);border:1px solid rgba(16,19,18,.28);
+  border-radius:6px;padding:2px 7px;text-align:center;line-height:1.25;color:#101312}
+.h-tag b{display:block;font-size:clamp(9px,1.4vw,12px);font-weight:900;letter-spacing:.14em;text-indent:.14em}
+.h-tag span{display:block;font-size:clamp(9px,1.4vw,12px);font-weight:700;
+  color:var(--accent);font-variant-numeric:tabular-nums}
+.h-tag.top{border-color:var(--accent)}
 .hero-bar{background:var(--dark);color:#fff}
 .hero-inner{width:100%;max-width:1120px;margin:0 auto;padding:26px 20px 40px;
   display:flex;flex-wrap:nowrap;gap:20px 44px;align-items:flex-end;justify-content:space-between}
@@ -332,8 +349,22 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
 <header class="hero">
   <div class="hero-photo">
-    <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
-         alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO">
+    <div class="height-chart">
+      <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
+           alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：SHO 178cm、REN 176cm、JUNO 175cm、IKKI 174cm、YUIが一番小さい">
+      <div class="height-scale" aria-hidden="true">
+          <i class="h-line" style="top:20.1%"></i>
+          <i class="h-line" style="top:9.7%"></i>
+          <i class="h-line" style="top:10.7%"></i>
+          <i class="h-line" style="top:8.7%"></i>
+          <i class="h-line top" style="top:6.7%"></i>
+          <span class="h-tag" style="top:20.1%;left:19.1%"><b>YUI</b></span>
+          <span class="h-tag" style="top:9.7%;left:33.2%"><b>JUNO</b><span>175 cm</span></span>
+          <span class="h-tag" style="top:10.7%;left:50%"><b>IKKI</b><span>174 cm</span></span>
+          <span class="h-tag" style="top:8.7%;left:66%"><b>REN</b><span>176 cm</span></span>
+          <span class="h-tag top" style="top:6.7%;left:82.4%"><b>SHO</b><span>178 cm</span></span>
+        </div>
+    </div>
   </div>
   <div class="hero-bar">
     <nav class="top-nav" data-i18n-aria="navLabel" aria-label="ナビゲーション">
@@ -605,8 +636,22 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 
     <figure class="group-photo">
       <button id="groupBtn" type="button" data-i18n-aria="enlargeGroup" aria-label="メンバー全員の集合写真を拡大">
-        <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
-             alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO">
+        <span class="height-chart" style="display:block">
+          <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
+               alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：SHO 178cm、REN 176cm、JUNO 175cm、IKKI 174cm、YUIが一番小さい">
+          <div class="height-scale" aria-hidden="true">
+          <i class="h-line" style="top:20.1%"></i>
+          <i class="h-line" style="top:9.7%"></i>
+          <i class="h-line" style="top:10.7%"></i>
+          <i class="h-line" style="top:8.7%"></i>
+          <i class="h-line top" style="top:6.7%"></i>
+          <span class="h-tag" style="top:20.1%;left:19.1%"><b>YUI</b></span>
+          <span class="h-tag" style="top:9.7%;left:33.2%"><b>JUNO</b><span>175 cm</span></span>
+          <span class="h-tag" style="top:10.7%;left:50%"><b>IKKI</b><span>174 cm</span></span>
+          <span class="h-tag" style="top:8.7%;left:66%"><b>REN</b><span>176 cm</span></span>
+          <span class="h-tag top" style="top:6.7%;left:82.4%"><b>SHO</b><span>178 cm</span></span>
+        </div>
+        </span>
       </button>
       <figcaption>
         <span class="g-title" data-i18n="allMembers">メンバー全員</span>
@@ -709,7 +754,7 @@ var I18N = {
     shareTitle:"ORU — 変わらないリズム",
     shareText:"ORU「変わらないリズム」— アルバム『まだ生きている』より",
     copied:"リンクをコピーしました",
-    heroAlt:"ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO",
+    heroAlt:"ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。身長の目安線つき：SHO 178cm、REN 176cm、JUNO 175cm、IKKI 174cm、YUIが一番小さい",
     track1Alt:"変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿",
     track2Alt:"ガラスの塔 サムネイル — 夕焼けのガラスの塔と5人のシルエット",
     track3Alt:"おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿",
@@ -748,7 +793,7 @@ var I18N = {
     shareTitle:"ORU — Kawaranai Rizumu",
     shareText:"ORU — Kawaranai Rizumu, from the album Mada Ikiteiru",
     copied:"Link copied",
-    heroAlt:"ORU group photo — five members in black holding their instruments, seen from behind. Left to right: YUI, JUNO, IKKI, REN, SHO; SHO on the far right holds a snare and drumsticks",
+    heroAlt:"ORU group photo — five members in black holding their instruments, seen from behind. Left to right: YUI, JUNO, IKKI, REN, SHO; SHO on the far right holds a snare and drumsticks. Height guide lines: SHO 178 cm, REN 176 cm, JUNO 175 cm, IKKI 174 cm, YUI the shortest",
     track1Alt:"Kawaranai Rizumu thumbnail — the five members from behind, looking at Tokyo Tower at sunset",
     track2Alt:"Garasu no Tou thumbnail — a glass tower at sunset with the silhouettes of the five members",
     track3Alt:"Oru Ningen thumbnail — the five members from behind in a night alley",
@@ -787,7 +832,7 @@ var I18N = {
     shareTitle:"ORU — Kawaranai Rizumu",
     shareText:"ORU — Kawaranai Rizumu, dari album Mada Ikiteiru",
     copied:"Tautan tersalin",
-    heroAlt:"Foto grup ORU — lima anggota berpakaian hitam memegang instrumen, tampak dari belakang. Kiri ke kanan: YUI, JUNO, IKKI, REN, SHO; SHO di paling kanan memegang snare dan stik drum",
+    heroAlt:"Foto grup ORU — lima anggota berpakaian hitam memegang instrumen, tampak dari belakang. Kiri ke kanan: YUI, JUNO, IKKI, REN, SHO; SHO di paling kanan memegang snare dan stik drum. Garis penanda tinggi: SHO 178 cm, REN 176 cm, JUNO 175 cm, IKKI 174 cm, YUI paling pendek",
     track1Alt:"Thumbnail Kawaranai Rizumu — lima anggota dari belakang memandang Menara Tokyo saat matahari terbenam",
     track2Alt:"Thumbnail Garasu no Tou — menara kaca saat matahari terbenam dengan siluet lima anggota",
     track3Alt:"Thumbnail Oru Ningen — lima anggota dari belakang di gang malam hari",
@@ -923,9 +968,9 @@ var members = [
    mangaAlt:{ja:"JUNO マンガイラスト — ベースを持つ正面姿、白黒漫画風",
      en:"JUNO manga illustration — front view holding a bass, black-and-white manga style",
      id:"Ilustrasi manga JUNO — tampak depan memegang bass, gaya komik hitam-putih"},
-   facts:{ja:["ショートブラックヘア","オールブラック・ルーズフィット","6弦ベース・マットブラック"],
-          en:["Short natural black hair","All black, loose fit","6-string bass, matte black"],
-          id:["Rambut hitam pendek alami","Serba hitam, potongan longgar","Bass 6 senar, hitam matte"]}},
+   facts:{ja:["身長 175cm","ショートブラックヘア","オールブラック・ルーズフィット","6弦ベース・マットブラック"],
+          en:["Height 175 cm","Short natural black hair","All black, loose fit","6-string bass, matte black"],
+          id:["Tinggi 175 cm","Rambut hitam pendek alami","Serba hitam, potongan longgar","Bass 6 senar, hitam matte"]}},
   {name:"IKKI", roleJp:"リードギター", role:"LEAD GUITARIST",
    roleEn:"Lead guitar", roleId:"Gitar utama",
    img:"assets/ikki-character-sheet.jpg", manga:"assets/ikki-manga-front.webp",
