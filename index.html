@@ -181,7 +181,7 @@ section{padding:72px 0 8px}
   letter-spacing:.22em;line-height:1.6;white-space:nowrap}
 .track .t-pending{font-size:12.5px;color:var(--muted);margin-top:6px}
 .track .t-bar{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden;display:block}
-.track .t-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.track .t-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s linear}
 .track .t-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:112px}
 .track .t-dur{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
 .track-play{width:52px;height:52px;border-radius:50%;border:0;background:var(--dark);color:#fff;
@@ -334,7 +334,7 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
 
 <header class="hero">
   <div class="hero-photo">
-    <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
+    <img src="assets/oru-five-members.webp" data-i18n-alt="heroAlt"
          alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。">
   </div>
   <div class="hero-bar">
@@ -383,7 +383,7 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
     <div class="song">
       <div>
         <figure style="margin:0">
-          <img class="cover" src="assets/kawaranai-rizumu-thumbnail.jpg" data-i18n-alt="track1Alt"
+          <img class="cover" src="assets/kawaranai-rizumu-thumbnail.webp" data-i18n-alt="track1Alt"
                alt="変わらないリズム YouTubeサムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿">
           <figcaption class="cover-cap" data-i18n="thumbnail">サムネイル / THUMBNAIL</figcaption>
         </figure>
@@ -398,13 +398,13 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
           <div class="player-row">
             <button id="playBtn" type="button" data-i18n-aria="play" aria-label="再生">▶</button>
             <div>
-              <div class="t serif">変わらないリズム</div>
+              <div class="t serif" id="playerTitle">変わらないリズム</div>
               <div class="a">ORU</div>
             </div>
             <div class="time"><span id="cur">0:00</span> / <span id="dur">3:46</span></div>
           </div>
           <input id="seek" type="range" min="0" max="1000" value="0" data-i18n-aria="seek" aria-label="再生位置">
-          <audio id="audio" src="assets/kawaranai-rizumu.mp3" preload="metadata"></audio>
+          <audio id="audio" preload="metadata"></audio>
         </div>
 
         <dl class="meta">
@@ -512,9 +512,9 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
     </div>
 
     <div class="tracks" id="tracks">
-      <div class="track" data-src="assets/kawaranai-rizumu.mp3" data-title="変わらないリズム">
+      <div class="track" data-src="assets/kawaranai-rizumu" data-title="変わらないリズム">
         <div class="no">01</div>
-        <img class="thumb" src="assets/kawaranai-rizumu-thumbnail.jpg" data-i18n-alt="track1Alt" alt="変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿" loading="lazy">
+        <img class="thumb" src="assets/kawaranai-rizumu-thumbnail.webp" data-i18n-alt="track1Alt" alt="変わらないリズム サムネイル — 夕焼けの東京タワーを見つめる5人の後ろ姿" loading="lazy">
         <div>
           <div class="t-title">変わらないリズム<span class="t-featured" data-i18n="featured">FEATURED</span></div>
           <div class="t-romaji">KAWARANAI RIZUMU — 居る (ORU)</div>
@@ -528,11 +528,11 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
         </div>
       </div>
 
-      <div class="track" data-src="assets/garasu-no-tou.mp3" data-title="ガラスの塔">
+      <div class="track" data-src="assets/garasu-no-tou" data-title="ガラスの塔">
         <div class="no">02</div>
         <a class="thumb-link" href="https://www.youtube.com/watch?v=JKLs72RH3gs" target="_blank" rel="noopener"
            aria-label="ガラスの塔をYouTubeで聴く">
-          <img class="thumb" src="assets/garasu-no-tou-thumbnail.jpg" data-i18n-alt="track2Alt"
+          <img class="thumb" src="assets/garasu-no-tou-thumbnail.webp" data-i18n-alt="track2Alt"
                alt="ガラスの塔 サムネイル — 夕焼けのガラスの塔と5人のシルエット" loading="lazy">
         </a>
         <div>
@@ -548,9 +548,9 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
         </div>
       </div>
 
-      <div class="track" data-src="assets/oru-ningen.mp3" data-title="おる人間">
+      <div class="track" data-src="assets/oru-ningen" data-title="おる人間">
         <div class="no">03</div>
-        <img class="thumb" src="assets/oru-ningen-cover.jpg" data-i18n-alt="track3Alt" alt="おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿" loading="lazy">
+        <img class="thumb" src="assets/oru-ningen-cover.webp" data-i18n-alt="track3Alt" alt="おる人間 サムネイル — 夜の路地に立つ5人の後ろ姿" loading="lazy">
         <div>
           <div class="t-title">おる人間</div>
           <div class="t-romaji">ORU NINGEN — 居る (ORU)</div>
@@ -564,9 +564,9 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
         </div>
       </div>
 
-      <div class="track" data-src="assets/wasurerareta-koe.mp3" data-title="忘れられた声">
+      <div class="track" data-src="assets/wasurerareta-koe" data-title="忘れられた声">
         <div class="no">04</div>
-        <img class="thumb" src="assets/wasurerareta-koe-cover.jpg" data-i18n-alt="track4Alt" alt="忘れられた声 サムネイル — 夕焼けの線路に立つ一人" loading="lazy">
+        <img class="thumb" src="assets/wasurerareta-koe-cover.webp" data-i18n-alt="track4Alt" alt="忘れられた声 サムネイル — 夕焼けの線路に立つ一人" loading="lazy">
         <div>
           <div class="t-title">忘れられた声</div>
           <div class="t-romaji">WASURERARETA KOE — おる (ORU)</div>
@@ -580,9 +580,9 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
         </div>
       </div>
 
-      <div class="track" data-src="assets/o-yurushi-mukae.mp3" data-title="お許し迎え">
+      <div class="track" data-src="assets/o-yurushi-mukae" data-title="お許し迎え">
         <div class="no">05</div>
-        <img class="thumb" src="assets/o-yurushi-mukae-thumbnail-final.jpg" data-i18n-alt="track5Alt" alt="お許し迎え サムネイル — ORUの5人が富士山を見つめて草原に座っている" loading="lazy">
+        <img class="thumb" src="assets/o-yurushi-mukae-thumbnail-final.webp" data-i18n-alt="track5Alt" alt="お許し迎え サムネイル — ORUの5人が富士山を見つめて草原に座っている" loading="lazy">
         <div>
           <div class="t-title">お許し迎え</div>
           <div class="t-romaji">O-YURUSHI MUKAE — おる (ORU)</div>
@@ -598,7 +598,6 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
     </div>
 
     <p class="album-note serif" data-i18n="albumNote">最新曲「お許し迎え」はTrack 5です。</p>
-    <audio id="albumAudio" preload="none"></audio>
   </section>
 
   <!-- メンバー -->
@@ -607,7 +606,7 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
 
     <figure class="group-photo">
       <button id="groupBtn" type="button" data-i18n-aria="enlargeGroup" aria-label="メンバー全員の集合写真を拡大">
-        <img src="assets/oru-five-members.jpg" data-i18n-alt="heroAlt"
+        <img src="assets/oru-five-members.webp" data-i18n-alt="heroAlt"
              alt="ORUメンバー全員の集合写真 — 黒の衣装で楽器を持ち、後ろ姿で並ぶ5人。左から右にYUI、JUNO、IKKI、REN、SHO。右端はスネアとスティックを持つドラムのSHO。">
       </button>
       <figcaption>
@@ -625,7 +624,7 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
           <div class="art-track" id="artTrack">
             <figure class="art-slide">
               <button class="sheet" id="sheetBtn" type="button" data-i18n-aria="enlargeSheet" aria-label="キャラクターシートを拡大">
-                <img id="sheetImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート" draggable="false">
+                <img id="sheetImg" src="assets/yui-character-sheet.webp" alt="YUI キャラクターシート" draggable="false">
               </button>
             </figure>
             <figure class="art-slide">
@@ -673,7 +672,7 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" data-i18n-aria="lightboxLabel" aria-label="画像拡大">
   <button id="lbClose" type="button" data-i18n-aria="close" aria-label="閉じる">✕</button>
-  <img id="lbImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート">
+  <img id="lbImg" src="assets/yui-character-sheet.webp" alt="YUI キャラクターシート">
 </div>
 
 <script>
@@ -909,7 +908,7 @@ renderLyrics();
 var members = [
   {name:"YUI", roleJp:"メインボーカル / ギター", role:"MAIN VOCALIST · GUITARIST",
    roleEn:"Main vocalist / Guitar", roleId:"Vokalis utama / Gitar",
-   img:"assets/yui-character-sheet.jpg", manga:"assets/yui-manga-front.webp",
+   img:"assets/yui-character-sheet.webp", manga:"assets/yui-manga-front.webp",
    mangaCaption:{ja:"マンガイラスト（正面）— 黒のIbanezギター",
      en:"Manga illustration (front view) — black Ibanez guitar",
      id:"Ilustrasi manga (tampak depan) — gitar Ibanez hitam"},
@@ -921,7 +920,7 @@ var members = [
           id:["Rambut hitam panjang","Kaos hitam dan celana hitam","Gitar elektrik hitam (Ibanez)","Wajah hampir tak terlihat — dominan tampak belakang"]}},
   {name:"JUNO", roleJp:"ベース", role:"BASSIST",
    roleEn:"Bass", roleId:"Bass",
-   img:"assets/juno-character-sheet.jpg", manga:"assets/juno-manga-front.webp",
+   img:"assets/juno-character-sheet.webp", manga:"assets/juno-manga-front.webp",
    mangaCaption:{ja:"マンガイラスト（正面）— ベース",
      en:"Manga illustration (front view) — bass",
      id:"Ilustrasi manga (tampak depan) — bass"},
@@ -933,7 +932,7 @@ var members = [
           id:["Tinggi 173 cm","Rambut hitam pendek alami","Serba hitam, potongan longgar","Bass 6 senar, hitam matte"]}},
   {name:"IKKI", roleJp:"リードギター", role:"LEAD GUITARIST",
    roleEn:"Lead guitar", roleId:"Gitar utama",
-   img:"assets/ikki-character-sheet.jpg", manga:"assets/ikki-manga-front.webp",
+   img:"assets/ikki-character-sheet.webp", manga:"assets/ikki-manga-front.webp",
    mangaCaption:{ja:"マンガイラスト（正面）— Fender Stratocaster",
      en:"Manga illustration (front view) — Fender Stratocaster",
      id:"Ilustrasi manga (tampak depan) — Fender Stratocaster"},
@@ -945,7 +944,7 @@ var members = [
           id:["Tinggi 174 cm","Rambut hitam medium panjang","Gaya serba hitam","Fender Stratocaster — hitam, neck maple"]}},
   {name:"REN", roleJp:"リズムギター / セカンドボーカル", role:"RHYTHM GUITAR · SECONDARY VOCALIST",
    roleEn:"Rhythm guitar / Second vocalist", roleId:"Gitar ritme / Vokal kedua",
-   img:"assets/ren-character-sheet.jpg", manga:"assets/ren-manga-front.webp",
+   img:"assets/ren-character-sheet.webp", manga:"assets/ren-manga-front.webp",
    mangaCaption:{ja:"マンガイラスト（正面）— ギター",
      en:"Manga illustration (front view) — guitar",
      id:"Ilustrasi manga (tampak depan) — gitar"},
@@ -957,7 +956,7 @@ var members = [
           id:["Tinggi 176 cm","Rambut hitam sebahu","Busana hitam","Satu gelang"]}},
   {name:"SHO", roleJp:"ドラム", role:"DRUMMER",
    roleEn:"Drums", roleId:"Drum",
-   img:"assets/sho-character-sheet.jpg", manga:"assets/sho-manga-front.webp",
+   img:"assets/sho-character-sheet.webp", manga:"assets/sho-manga-front.webp",
    mangaCaption:{ja:"マンガイラスト（正面）— ドラム",
      en:"Manga illustration (front view) — drums",
      id:"Ilustrasi manga (tampak depan) — drum"},
@@ -1150,7 +1149,7 @@ document.getElementById("mangaBtn").addEventListener("click", function(){
   lb.classList.add("open");
 });
 document.getElementById("groupBtn").addEventListener("click", function(){
-  lbImg.src = "assets/oru-five-members.jpg";
+  lbImg.src = "assets/oru-five-members.webp";
   lbImg.alt = t("allMembers") + " — ORU";
   lb.classList.add("open");
 });
@@ -1159,9 +1158,15 @@ document.getElementById("lbClose").addEventListener("click", closeLb);
 lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeLb(); });
 
-/* audio player */
+/* audio player — ONE shared <audio> for the hero button, the
+   featured player and every album track: one song, one file, one
+   state. Every play button, progress bar and time follows the same
+   file; pause freezes progress, play resumes from that position.
+   OGG (Opus) is the light web file; the original MP3 stays as the
+   fallback for browsers without OGG support (Safari). */
 var audio = document.getElementById("audio");
 var playBtn = document.getElementById("playBtn");
+var playerTitle = document.getElementById("playerTitle");
 var heroPlay = document.getElementById("heroPlay");
 var heroDisc = document.getElementById("heroDisc");
 var heroLabel = document.getElementById("heroPlayLabel");
@@ -1169,15 +1174,79 @@ var seek = document.getElementById("seek");
 var cur = document.getElementById("cur");
 var dur = document.getElementById("dur");
 var seeking = false;
+var trackRows = document.querySelectorAll("#tracks .track[data-src]");
+var FEATURED_BASE = "assets/kawaranai-rizumu";
+var currentBase = FEATURED_BASE;
+var activeRow = null;
+var canOgg = !!(audio.canPlayType && audio.canPlayType('audio/ogg; codecs="opus"'));
 
 function fmt(s){
   if (!isFinite(s) || s < 0) return "0:00";
   var m = Math.floor(s / 60), sec = Math.floor(s % 60);
   return m + ":" + (sec < 10 ? "0" : "") + sec;
 }
-function toggle(){
-  if (audio.paused) { audio.play(); } else { audio.pause(); }
+function srcFor(base){ return base + (canOgg ? ".ogg" : ".mp3"); }
+function playAudio(){
+  var p = audio.play();
+  if (p && p.catch) p.catch(function(){});
 }
+function toggle(){
+  if (audio.paused) { playAudio(); } else { audio.pause(); }
+}
+function resetRow(row){
+  row.classList.remove("playing", "paused");
+  var btn = row.querySelector(".track-play");
+  btn.textContent = "▶";
+  btn.setAttribute("aria-label", tf("playTrack", row.getAttribute("data-title")));
+  row.querySelector(".t-bar i").style.width = "0";
+  row.querySelector(".t-dur").textContent = row.getAttribute("data-dur");
+}
+/* every progress display reads the same audio.currentTime */
+function syncProgress(){
+  var d = audio.duration, ct = audio.currentTime || 0;
+  var shown = (seeking && d) ? seek.value / 1000 * d : ct;
+  if (!seeking && d) seek.value = Math.round(ct / d * 1000);
+  cur.textContent = fmt(shown);
+  if (d) dur.textContent = fmt(d);
+  if (activeRow) {
+    activeRow.querySelector(".t-bar i").style.width =
+      (d ? shown / d * 100 : 0) + "%";
+    if (d) activeRow.querySelector(".t-dur").textContent =
+      fmt(shown) + " / " + fmt(d);
+  }
+}
+var rafId = null;
+function tick(){
+  syncProgress();
+  rafId = (!audio.paused && !audio.ended) ? requestAnimationFrame(tick) : null;
+}
+function startTick(){ if (rafId === null) rafId = requestAnimationFrame(tick); }
+
+function loadTrack(base, title, row){
+  if (base === currentBase && audio.src) {
+    /* same song, same file: just pause / resume, position kept */
+    toggle();
+    return;
+  }
+  if (activeRow && activeRow !== row) resetRow(activeRow);
+  currentBase = base;
+  activeRow = row;
+  playerTitle.textContent = title;
+  audio.src = srcFor(base);
+  seek.value = 0;
+  cur.textContent = "0:00";
+  syncProgress();
+  playAudio();
+}
+trackRows.forEach(function(row){
+  row.setAttribute("data-dur", row.querySelector(".t-dur").textContent);
+  if (row.getAttribute("data-src") === FEATURED_BASE) activeRow = row;
+  row.querySelector(".track-play").addEventListener("click", function(){
+    loadTrack(row.getAttribute("data-src"), row.getAttribute("data-title"), row);
+  });
+});
+audio.src = srcFor(FEATURED_BASE);
+
 playBtn.addEventListener("click", toggle);
 heroPlay.addEventListener("click", function(){
   toggle();
@@ -1186,83 +1255,54 @@ heroPlay.addEventListener("click", function(){
 audio.addEventListener("play", function(){
   playBtn.textContent = "❚❚"; heroDisc.textContent = "❚❚"; heroLabel.textContent = t("pause");
   playBtn.setAttribute("aria-label", t("pause"));
+  if (activeRow) {
+    activeRow.classList.add("playing");
+    activeRow.classList.remove("paused");
+    var btn = activeRow.querySelector(".track-play");
+    btn.textContent = "❚❚";
+    btn.setAttribute("aria-label", tf("pauseTrack", activeRow.getAttribute("data-title")));
+  }
+  startTick();
 });
 audio.addEventListener("pause", function(){
   playBtn.textContent = "▶"; heroDisc.textContent = "▶"; heroLabel.textContent = t("playSong");
   playBtn.setAttribute("aria-label", t("play"));
+  if (activeRow && !audio.ended) {
+    activeRow.classList.remove("playing");
+    activeRow.classList.add("paused");
+    var btn = activeRow.querySelector(".track-play");
+    btn.textContent = "▶";
+    btn.setAttribute("aria-label", tf("playTrack", activeRow.getAttribute("data-title")));
+  }
+  if (!audio.ended) syncProgress();
 });
-audio.addEventListener("loadedmetadata", function(){ dur.textContent = fmt(audio.duration); });
-audio.addEventListener("timeupdate", function(){
-  cur.textContent = fmt(audio.currentTime);
-  if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+audio.addEventListener("loadedmetadata", syncProgress);
+audio.addEventListener("timeupdate", syncProgress);
+audio.addEventListener("ended", function(){
+  cur.textContent = "0:00"; seek.value = 0;
+  if (activeRow) resetRow(activeRow);
 });
-audio.addEventListener("ended", function(){ cur.textContent = "0:00"; seek.value = 0; });
+/* if OGG fails anyway, fall back to the original MP3 in place */
+audio.addEventListener("error", function(){
+  if (!canOgg || audio.src.indexOf(".ogg") === -1) return;
+  canOgg = false;
+  var ct = audio.currentTime || 0, wasPlaying = !audio.paused;
+  audio.src = currentBase + ".mp3";
+  audio.addEventListener("loadedmetadata", function restore(){
+    audio.removeEventListener("loadedmetadata", restore);
+    if (ct) audio.currentTime = ct;
+    if (wasPlaying) playAudio();
+  });
+});
 seek.addEventListener("input", function(){
   seeking = true;
-  if (audio.duration) cur.textContent = fmt(seek.value / 1000 * audio.duration);
+  syncProgress();
 });
 seek.addEventListener("change", function(){
   if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration;
   seeking = false;
+  syncProgress();
 });
-
-/* album tracklist player */
-var albumAudio = document.getElementById("albumAudio");
-var trackRows = document.querySelectorAll("#tracks .track[data-src]");
-var activeRow = null;
-
-function resetRow(row){
-  row.classList.remove("playing", "paused");
-  row.querySelector(".track-play").textContent = "▶";
-  row.querySelector(".t-bar i").style.width = "0";
-}
-trackRows.forEach(function(row){
-  row.querySelector(".track-play").addEventListener("click", function(){
-    if (activeRow === row && !albumAudio.paused) {
-      albumAudio.pause();
-      return;
-    }
-    if (activeRow !== row) {
-      if (activeRow) resetRow(activeRow);
-      activeRow = row;
-      albumAudio.src = row.getAttribute("data-src");
-    }
-    audio.pause();
-    albumAudio.play();
-  });
-});
-albumAudio.addEventListener("play", function(){
-  if (!activeRow) return;
-  activeRow.classList.add("playing");
-  activeRow.classList.remove("paused");
-  var btn = activeRow.querySelector(".track-play");
-  btn.textContent = "❚❚";
-  btn.setAttribute("aria-label", tf("pauseTrack", activeRow.getAttribute("data-title")));
-});
-albumAudio.addEventListener("pause", function(){
-  if (!activeRow || albumAudio.ended) return;
-  activeRow.classList.remove("playing");
-  activeRow.classList.add("paused");
-  var btn = activeRow.querySelector(".track-play");
-  btn.textContent = "▶";
-  btn.setAttribute("aria-label", tf("playTrack", activeRow.getAttribute("data-title")));
-});
-albumAudio.addEventListener("timeupdate", function(){
-  if (!activeRow || !albumAudio.duration) return;
-  var pct = albumAudio.currentTime / albumAudio.duration * 100;
-  activeRow.querySelector(".t-bar i").style.width = pct + "%";
-  activeRow.querySelector(".t-dur").textContent =
-    fmt(albumAudio.currentTime) + " / " + fmt(albumAudio.duration);
-});
-albumAudio.addEventListener("ended", function(){
-  if (activeRow) {
-    var durEl = activeRow.querySelector(".t-dur");
-    durEl.textContent = fmt(albumAudio.duration);
-    resetRow(activeRow);
-    activeRow = null;
-  }
-});
-audio.addEventListener("play", function(){ albumAudio.pause(); });
 
 /* language switcher */
 function applyLanguage(next){
