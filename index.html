@@ -111,6 +111,29 @@ section{padding:72px 0 8px}
 .lyrics .hook{color:var(--accent);font-weight:700}
 .lyrics .part{display:block;font-family:"Noto Sans JP",system-ui,sans-serif;font-size:11px;
   font-weight:700;letter-spacing:.3em;color:var(--muted);margin-bottom:.35em}
+.lyrics-tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  justify-content:space-between;margin-bottom:22px}
+.lyrics .lyrics-song{font-family:"Noto Serif JP",serif;font-size:20px;font-weight:700;margin:0}
+.lyrics-song span{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:11px;
+  letter-spacing:.3em;color:var(--muted);font-weight:700;margin-left:12px}
+.romaji-toggle{border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:999px;min-height:44px;padding:9px 20px;font-size:13px;font-weight:700;letter-spacing:.06em}
+.romaji-toggle[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lyrics .lyrics-hint{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:12.5px;line-height:1.7;color:var(--muted);letter-spacing:.08em;margin:0 0 18px}
+.lyrics .lyric-part{margin:0 0 1.5em}
+.lyrics .lyric-part:last-child{margin-bottom:0}
+.lyric-line{display:block;width:100%;text-align:left;background:transparent;border:0;
+  border-radius:8px;padding:7px 12px;margin:0 -12px;width:calc(100% + 24px);
+  font-family:"Noto Serif JP",serif;font-size:16.5px;line-height:1.85;color:var(--ink)}
+.lyric-line:hover{background:rgba(179,56,44,.06)}
+.lyric-line.open{background:rgba(179,56,44,.09)}
+.lyric-line.open .ly-jp{color:var(--accent);font-weight:700}
+.ly-romaji{display:none;font-family:"Noto Sans JP",system-ui,sans-serif;
+  font-size:12.5px;letter-spacing:.05em;color:var(--muted);line-height:1.6}
+.lyrics.show-romaji .ly-romaji{display:block}
+.ly-meaning{display:none;font-family:"Noto Sans JP",system-ui,sans-serif;
+  font-size:14.5px;line-height:1.7;color:var(--muted);padding:2px 0 4px}
+.lyric-line.open .ly-meaning{display:block}
 
 /* album / playlist */
 .album-head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:30px}
@@ -165,10 +188,37 @@ section{padding:72px 0 8px}
   padding:0;width:100%;text-align:left}
 .sheet img{width:100%}
 .sheet-hint{font-size:12px;color:var(--muted);letter-spacing:.16em;margin-top:10px}
-.member-art{display:flex;gap:20px;align-items:flex-start}
-.art-fig{margin:0;flex:1.2 1 0;min-width:0}
-.manga-fig{flex:1 1 0}
-.art-fig[hidden]{display:none}
+/* real ⇄ anime slider: touch-action pan-y leaves vertical page scroll
+   to the browser, so scrolling down over the image never gets stuck;
+   only horizontal swipes are handled here */
+.art-slider{position:relative;overflow:hidden;border-radius:10px;width:100%;aspect-ratio:1/1;
+  max-width:600px;margin:0 auto;touch-action:pan-y;
+  transition:height .35s ease}
+.art-track{display:flex;align-items:flex-start;height:100%;touch-action:pan-y;
+  transition:transform .35s ease;will-change:transform}
+.art-track.dragging{transition:none}
+.art-slide{margin:0;flex:0 0 100%;min-width:0}
+.art-slide .sheet{border-radius:10px;user-select:none;-webkit-user-select:none}
+.art-slide img{pointer-events:none;-webkit-user-drag:none}
+.art-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+  width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;
+  border:1px solid rgba(255,255,255,.55);background:rgba(10,14,13,.55);
+  color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.art-nav svg{width:20px;height:20px;display:block}
+.art-prev{left:10px}
+.art-next{right:10px}
+.art-nav:disabled{opacity:.22;cursor:default}
+.art-controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;
+  justify-content:space-between;max-width:600px;margin:10px auto 0}
+.art-controls .sheet-hint{margin-top:0;flex:1 1 180px;min-width:0}
+.art-pills{display:inline-flex;gap:2px;border:1px solid var(--line);
+  border-radius:999px;padding:3px;background:var(--white)}
+.art-pills button{border:0;background:transparent;color:var(--muted);border-radius:999px;
+  min-height:36px;padding:5px 16px;font-size:11px;font-weight:900;letter-spacing:.18em;text-indent:.18em}
+.art-pills button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+@media (prefers-reduced-motion:reduce){
+  .art-slider,.art-track{transition:none}
+}
 .member-info .num{color:var(--accent);font-weight:900;letter-spacing:.3em;font-size:12px}
 .member-info h3{font-size:clamp(44px,8vw,72px);margin:2px 0 0;letter-spacing:.18em;line-height:1.1;font-weight:900}
 .member-info .role-jp{font-family:"Noto Serif JP",serif;font-size:20px;margin:10px 0 2px}
@@ -199,9 +249,6 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
 @media (max-width:820px){
   section{padding-top:52px}
   .song,.member{grid-template-columns:1fr;gap:28px}
-  .member-art{flex-direction:column;gap:28px}
-  .art-fig{width:100%}
-  .manga-fig{max-width:460px;margin:0 auto}
   .cover{max-width:440px;margin:0 auto}
   .thumbs{gap:8px}
   .thumbs span{letter-spacing:.12em;font-size:10px}
@@ -320,43 +367,13 @@ footer .names{letter-spacing:.34em;font-size:12px;margin-top:22px;opacity:.9}
   <!-- 歌詞 -->
   <section id="lyrics" aria-labelledby="lyrics-h">
     <div class="sec-head"><h2 id="lyrics-h" data-i18n="lyrics">歌詞</h2><span data-i18n="lyricsSub">LYRICS</span><span class="no">02</span></div>
-    <div class="lyrics" lang="id">
-      <p><span class="part">[Verse 1]</span>Ibu, aku akan segera pulang,
-Membawa senyum kecil yang kamu rindu,
-Tetap menjadi bayi kecil di depanmu.
-Ayah, kamu yang paling paham dunia,
-Aku akan mencoba belajar darimu,
-Bagaimana cara menghadapi semua.</p>
-      <p><span class="part">[Pre-Chorus]</span>Berpikir tentang dunia.
-Lalai terhadap derita,
-Menuju sebuah cerita tentang bagaimana....</p>
-      <p><span class="part">[Chorus]</span>Harapan, menekan segala luka.
-mencari tempat dimana ada banyak cerita,
-Tentang bagaimana bisa menerima,
-Tentang banyak manusia tertawa menangis tersenyum
-Tak perlu memikirkan hari esok akan datang.</p>
-      <p class="hook"><span class="part">[Post-Chorus]</span>Berikan aku restu
-Untuk sementara menjemput harapan itu</p>
-      <p><span class="part">[Verse 2]</span>Apakah kelahiran ini disesali
-Apakah memenuhi kemandirian harus pergi menjauh
-Apakah pergi itu budaya
-Apakah tinggal bersama kalian itu salah</p>
-      <p><span class="part">[Pre-Chorus 2]</span>Aku ingin bersamamu,
-bersama temani tawa riangmu,
-Tapi hidup terus dituntut secepat itu</p>
-      <p><span class="part">[Hook]</span>Aku akan lebih sering datang
-Tidak menunggu lama lagi
-Membawa cerita
-Pulang membawa senyum</p>
-      <p><span class="part">[Chorus]</span>Harapan, menekan segala luka.
-mencari tempat dimana ada banyak cerita,
-Tentang bagaimana bisa menerima,
-Tentang banyak manusia tertawa menangis tersenyum
-Tak perlu memikirkan hari esok akan datang.</p>
-      <p class="hook"><span class="part">[Post-Chorus]</span>Berikan aku restu
-Untuk sementara menjemput harapan itu</p>
-      <p><span class="part">[Outro - ngomong biasa]</span>Okaa-san, Otou-san
-Aku akan membawamu ke tempat itu</p>
+    <div class="lyrics" id="lyricsBox" lang="ja">
+      <div class="lyrics-tools">
+        <p class="lyrics-song">変わらないリズム<span>KAWARANAI RIZUMU — ORU</span></p>
+        <button class="romaji-toggle" id="romajiToggle" type="button" aria-pressed="false">ローマ字を表示</button>
+      </div>
+      <p class="lyrics-hint" id="lyricsHint"></p>
+      <div id="lyricsBody"></div>
     </div>
   </section>
 
@@ -483,19 +500,35 @@ Aku akan membawamu ke tempat itu</p>
 
     <div class="member">
       <div class="member-art">
-        <figure class="art-fig">
-          <button class="sheet" id="sheetBtn" type="button" data-i18n-aria="enlargeSheet" aria-label="キャラクターシートを拡大">
-            <img id="sheetImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート">
+        <div class="art-slider" id="artSlider" tabindex="0" role="region"
+             aria-roledescription="carousel" data-i18n-aria="artSlider" aria-label="リアルとアニメの画像スライダー">
+          <div class="art-track" id="artTrack">
+            <figure class="art-slide">
+              <button class="sheet" id="sheetBtn" type="button" data-i18n-aria="enlargeSheet" aria-label="キャラクターシートを拡大">
+                <img id="sheetImg" src="assets/yui-character-sheet.jpg" alt="YUI キャラクターシート" draggable="false">
+              </button>
+            </figure>
+            <figure class="art-slide">
+              <button class="sheet" id="mangaBtn" type="button" aria-label="YUI マンガイラストを拡大">
+                <img id="mangaImg" src="assets/yui-manga-front.webp" draggable="false"
+                     alt="YUI マンガイラスト — 富士山を背に黒のIbanezギターを持つ正面姿、白黒漫画風">
+              </button>
+            </figure>
+          </div>
+          <button class="art-nav art-prev" id="artPrev" type="button" data-i18n-aria="prevArt" aria-label="前の画像（リアル）" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 4.5 7 12 14.5 19.5"></polyline></svg>
           </button>
-          <figcaption class="sheet-hint" data-i18n="sheetHint">タップで拡大 / TAP TO ENLARGE — CHARACTER SHEET</figcaption>
-        </figure>
-        <figure class="art-fig manga-fig" id="mangaFig">
-          <button class="sheet" id="mangaBtn" type="button" aria-label="YUI マンガイラストを拡大">
-            <img id="mangaImg" src="assets/yui-manga-front.webp"
-                 alt="YUI マンガイラスト — 富士山を背に黒のIbanezギターを持つ正面姿、白黒漫画風">
+          <button class="art-nav art-next" id="artNext" type="button" data-i18n-aria="nextArt" aria-label="次の画像（アニメ）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 4.5 17 12 9.5 19.5"></polyline></svg>
           </button>
-          <figcaption class="sheet-hint" id="mangaCaption">マンガイラスト（正面）— 黒のIbanezギター / MANGA ILLUSTRATION</figcaption>
-        </figure>
+        </div>
+        <div class="art-controls">
+          <p class="sheet-hint" id="artCaption">タップで拡大 / TAP TO ENLARGE — CHARACTER SHEET</p>
+          <div class="art-pills" role="group" data-i18n-aria="artSlider" aria-label="リアルとアニメの画像スライダー">
+            <button type="button" id="pillReal" aria-pressed="true">REAL</button>
+            <button type="button" id="pillAnime" aria-pressed="false">ANIME</button>
+          </div>
+        </div>
       </div>
       <div class="member-info">
         <div class="num" id="mNum">MEMBER 01 / 05</div>
@@ -543,12 +576,15 @@ var I18N = {
     memberSelect:"メンバー選択", enlargeSheet:"キャラクターシートを拡大",
     sheetHint:"タップで拡大 / TAP TO ENLARGE — CHARACTER SHEET",
     enlargeManga:"{name} マンガイラストを拡大",
+    artSlider:"リアルとアニメの画像スライダー", prevArt:"前の画像（リアル）", nextArt:"次の画像（アニメ）",
     member:"MEMBER", characterSheet:"キャラクターシート",
     enlargeThumbnail:"お許し迎え サムネイルを拡大",
     enlargeGroup:"メンバー全員の集合写真を拡大",
     close:"閉じる", lightboxLabel:"画像拡大",
     playTrack:"{title}を再生", pauseTrack:"{title}を一時停止",
-    playOnYouTube:"{title}をYouTubeで再生", watchOnYouTube:"{title}をYouTubeで見る"
+    playOnYouTube:"{title}をYouTubeで再生", watchOnYouTube:"{title}をYouTubeで見る",
+    showRomaji:"ローマ字を表示", hideRomaji:"ローマ字を隠す",
+    lyricsHint:"日本語の原詞です。意味は EN / ID で行をタップすると表示されます。"
   },
   en: {
     navLabel:"Navigation", language:"Language",
@@ -569,12 +605,15 @@ var I18N = {
     memberSelect:"Choose a member", enlargeSheet:"Enlarge the character sheet",
     sheetHint:"Tap to enlarge — character sheet",
     enlargeManga:"Enlarge the {name} manga illustration",
+    artSlider:"Real and anime image slider", prevArt:"Previous image (real)", nextArt:"Next image (anime)",
     member:"MEMBER", characterSheet:"character sheet",
     enlargeThumbnail:"Enlarge the お許し迎え thumbnail",
     enlargeGroup:"Enlarge the ORU group photo",
     close:"Close", lightboxLabel:"Enlarged image",
     playTrack:"Play {title}", pauseTrack:"Pause {title}",
-    playOnYouTube:"Play {title} on YouTube", watchOnYouTube:"Watch {title} on YouTube"
+    playOnYouTube:"Play {title} on YouTube", watchOnYouTube:"Watch {title} on YouTube",
+    showRomaji:"Show romaji", hideRomaji:"Hide romaji",
+    lyricsHint:"Original Japanese lyrics — tap a line to see its meaning."
   },
   id: {
     navLabel:"Navigasi", language:"Bahasa / Language",
@@ -595,17 +634,121 @@ var I18N = {
     memberSelect:"Pilih anggota", enlargeSheet:"Perbesar lembar karakter",
     sheetHint:"Ketuk untuk memperbesar — lembar karakter",
     enlargeManga:"Perbesar ilustrasi manga {name}",
+    artSlider:"Slider gambar real dan anime", prevArt:"Gambar sebelumnya (real)", nextArt:"Gambar berikutnya (anime)",
     member:"ANGGOTA", characterSheet:"lembar karakter",
     enlargeThumbnail:"Perbesar thumbnail お許し迎え",
     enlargeGroup:"Perbesar foto grup ORU",
     close:"Tutup", lightboxLabel:"Gambar diperbesar",
     playTrack:"Putar {title}", pauseTrack:"Jeda {title}",
-    playOnYouTube:"Putar {title} di YouTube", watchOnYouTube:"Tonton {title} di YouTube"
+    playOnYouTube:"Putar {title} di YouTube", watchOnYouTube:"Tonton {title} di YouTube",
+    showRomaji:"Tampilkan Romaji", hideRomaji:"Sembunyikan Romaji",
+    lyricsHint:"Lirik asli bahasa Jepang — ketuk baris untuk melihat artinya."
   }
 };
 var lang = "ja";
 function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.ja[key] || key; }
 function tf(key, title){ return t(key).replace("{title}", title); }
+
+
+/* ---------- lyrics: 変わらないリズム (featured) ----------
+   Japanese lines verbatim from the lyrics-jpn tag of
+   assets/kawaranai-rizumu.mp3. Romaji + EN/ID meaning per line;
+   tap a line to reveal its meaning in the selected language
+   (JP keeps the original Japanese only). */
+var LYRIC_LINES = {
+  "重い体を引きずって":["Omoi karada wo hikizutte","Dragging my heavy body along","Menyeret tubuh yang berat ini"],
+  "喉を通らない　冷めたご飯":["Nodo wo tooranai, sameta gohan","Cold rice that won't go down my throat","Nasi dingin yang tak bisa tertelan"],
+  "震える膝が　もう支えきれない":["Furueru hiza ga mou sasaekirenai","My trembling knees can't hold me up anymore","Lutut yang gemetar tak sanggup lagi menopang"],
+  "空っぽの骨が　軋んで泣く":["Karappo no hone ga kishinde naku","My hollow bones creak and cry","Tulang kosongku berderit dan menangis"],
+  "散らかった毎日　同じ景色の繰り返し":["Chirakatta mainichi, onaji keshiki no kurikaeshi","Messy days, the same scenery on repeat","Hari-hari yang berantakan, pemandangan yang sama berulang"],
+  "ニュースの向こうで　世界が揺れている":["Nyuusu no mukou de sekai ga yureteiru","Beyond the news, the world is shaking","Di balik berita, dunia sedang berguncang"],
+  "笑いたいのに　ため息が出る":["Waraitai no ni tameiki ga deru","I want to laugh, but all that comes out is a sigh","Ingin tertawa, tapi yang keluar hanya desahan"],
+  "泣きたい夜にも　明日は来る":["Nakitai yoru ni mo ashita wa kuru","Even on nights I want to cry, tomorrow still comes","Bahkan di malam saat ingin menangis, esok tetap datang"],
+  "Duet melody 秘めるハーモニー":["Duet melody, himeru haamonii","A duet melody, a hidden harmony","Melodi duet, harmoni yang tersembunyi"],
+  "それでも朝は来る　心臓は鳴る":["Soredemo asa wa kuru, shinzou wa naru","Still, morning comes and my heart keeps beating","Meski begitu pagi tetap datang, jantungku tetap berdetak"],
+  "震える手で　光を掴め":["Furueru te de hikari wo tsukame","Grab the light with trembling hands","Raih cahaya dengan tangan yang gemetar"],
+  "負けたくない　でも休みたい":["Maketaku nai, demo yasumitai","I don't want to lose, but I want to rest","Tak ingin kalah, tapi ingin beristirahat"],
+  "矛盾を抱えて　今日も走る":["Mujun wo kakaete kyou mo hashiru","Carrying my contradictions, I run again today","Memeluk kontradiksi, hari ini pun aku berlari"],
+  "小さな幸せが　胸を温める":["Chiisana shiawase ga mune wo atatameru","A small happiness warms my chest","Kebahagiaan kecil menghangatkan dada"],
+  "それだけで　まだ生きていける":["Sore dake de mada ikite ikeru","With just that, I can keep on living","Hanya dengan itu, aku masih bisa terus hidup"],
+  "深夜の帰り道　街の灯り":["Shin'ya no kaerimichi, machi no akari","The late-night road home, the city lights","Jalan pulang tengah malam, lampu-lampu kota"],
+  "誰かの成功が　画面で光る":["Dareka no seikou ga gamen de hikaru","Someone else's success shines on my screen","Kesuksesan orang lain bersinar di layar"],
+  "比べて落ちて　自分を責めて":["Kurabete ochite, jibun wo semete","Comparing myself, falling down, blaming myself","Membandingkan diri, terpuruk, menyalahkan diri sendiri"],
+  "それでも腹は減る　笑えてくる":["Soredemo hara wa heru, waraete kuru","Still, I get hungry, and I start to laugh","Meski begitu perut tetap lapar, dan aku mulai tertawa"],
+  "温かいご飯と　何気ない声":["Atatakai gohan to nanigenai koe","Warm rice and an ordinary, casual voice","Nasi hangat dan suara yang biasa saja"],
+  "今日という日は　悪くなかった":["Kyou to iu hi wa waruku nakatta","Today wasn't such a bad day after all","Hari ini ternyata tidak seburuk itu"],
+  "悔しさと希望が　胸でぶつかる":["Kuyashisa to kibou ga mune de butsukaru","Frustration and hope collide in my chest","Rasa kesal dan harapan bertabrakan di dada"],
+  "倒れそうでも　足は前へ進む":["Taoresou demo ashi wa mae e susumu","Even when I'm about to fall, my feet move forward","Meski hampir tumbang, kakiku melangkah maju"],
+  "秘めるハーモニー":["Himeru haamonii","A hidden harmony","Harmoni yang tersembunyi"],
+  "同じ朝　同じ夜　同じため息":["Onaji asa, onaji yoru, onaji tameiki","The same morning, the same night, the same sigh","Pagi yang sama, malam yang sama, desahan yang sama"],
+  "止まった時計が　胸を刺す":["Tomatta tokei ga mune wo sasu","The stopped clock pierces my chest","Jam yang berhenti menusuk dada"],
+  "世界は冷たく　未来は遠い":["Sekai wa tsumetaku, mirai wa tooi","The world is cold, the future is far away","Dunia terasa dingin, masa depan terasa jauh"],
+  "でも俺の人生は　誰のものでもない":["Demo ore no jinsei wa dare no mono demo nai","But my life belongs to no one else","Tapi hidupku bukan milik siapa pun"]
+};
+var CHORUS = ["それでも朝は来る　心臓は鳴る","震える手で　光を掴め","負けたくない　でも休みたい",
+  "矛盾を抱えて　今日も走る","小さな幸せが　胸を温める","それだけで　まだ生きていける"];
+var LYRIC_GROUPS = [
+  ["重い体を引きずって","喉を通らない　冷めたご飯","震える膝が　もう支えきれない","空っぽの骨が　軋んで泣く",
+   "散らかった毎日　同じ景色の繰り返し","ニュースの向こうで　世界が揺れている","笑いたいのに　ため息が出る",
+   "泣きたい夜にも　明日は来る"],
+  ["Duet melody 秘めるハーモニー"],
+  CHORUS,
+  ["深夜の帰り道　街の灯り","誰かの成功が　画面で光る","比べて落ちて　自分を責めて","それでも腹は減る　笑えてくる",
+   "温かいご飯と　何気ない声","今日という日は　悪くなかった","悔しさと希望が　胸でぶつかる","倒れそうでも　足は前へ進む"],
+  ["秘めるハーモニー"],
+  CHORUS,
+  ["同じ朝　同じ夜　同じため息","止まった時計が　胸を刺す","世界は冷たく　未来は遠い","でも俺の人生は　誰のものでもない"],
+  CHORUS,
+  ["小さな幸せが　胸を温める","それだけで　まだ生きていける",
+   "小さな幸せが　胸を温める","それだけで　まだ生きていける","小さな幸せが　胸を温める"]
+];
+var showRomaji = false;
+var openLyric = null; /* "group:line" key of the revealed line */
+function renderLyrics(){
+  var box = document.getElementById("lyricsBox");
+  box.classList.toggle("show-romaji", showRomaji);
+  var toggle = document.getElementById("romajiToggle");
+  toggle.setAttribute("aria-pressed", showRomaji ? "true" : "false");
+  toggle.textContent = t(showRomaji ? "hideRomaji" : "showRomaji");
+  document.getElementById("lyricsHint").textContent = t("lyricsHint");
+  var body = document.getElementById("lyricsBody");
+  body.innerHTML = "";
+  LYRIC_GROUPS.forEach(function(group, gi){
+    var part = document.createElement("div");
+    part.className = "lyric-part";
+    group.forEach(function(jp, li){
+      var info = LYRIC_LINES[jp] || ["", "", ""];
+      var key = gi + ":" + li;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lyric-line" + (openLyric === key && lang !== "ja" ? " open" : "");
+      btn.setAttribute("aria-expanded", openLyric === key && lang !== "ja" ? "true" : "false");
+      var jpEl = document.createElement("span");
+      jpEl.className = "ly-jp"; jpEl.textContent = jp;
+      btn.appendChild(jpEl);
+      var romajiEl = document.createElement("span");
+      romajiEl.className = "ly-romaji"; romajiEl.textContent = info[0];
+      btn.appendChild(romajiEl);
+      if (lang !== "ja") {
+        var meaningEl = document.createElement("span");
+        meaningEl.className = "ly-meaning";
+        meaningEl.textContent = lang === "en" ? info[1] : info[2];
+        btn.appendChild(meaningEl);
+      }
+      btn.addEventListener("click", function(){
+        openLyric = (openLyric === key) ? null : key;
+        renderLyrics();
+      });
+      part.appendChild(btn);
+    });
+    body.appendChild(part);
+  });
+}
+document.getElementById("romajiToggle").addEventListener("click", function(){
+  showRomaji = !showRomaji;
+  renderLyrics();
+});
+renderLyrics();
 
 var members = [
   {name:"YUI", roleJp:"メインボーカル / ギター", role:"MAIN VOCALIST · GUITARIST",
@@ -709,6 +852,14 @@ function swapImage(img, src, alt, name){
   if (img.complete && img.naturalWidth) img.style.opacity = "";
 }
 
+var artIndex = 0; /* 0 = real character sheet, 1 = anime/manga */
+function updateArtCaption(){
+  var m = members[current];
+  document.getElementById("artCaption").textContent = artIndex === 0
+    ? t("sheetHint")
+    : m.name + " — " + (m.mangaCaption[lang] || m.mangaCaption.ja);
+}
+
 function select(i){
   current = i;
   var m = members[i];
@@ -724,8 +875,7 @@ function select(i){
     m.name + " " + t("characterSheet"), m.name);
   swapImage(document.getElementById("mangaImg"), m.manga,
     m.mangaAlt[lang] || m.mangaAlt.ja, m.name);
-  document.getElementById("mangaCaption").textContent =
-    m.name + " — " + (m.mangaCaption[lang] || m.mangaCaption.ja);
+  updateArtCaption();
   document.getElementById("mangaBtn").setAttribute("aria-label",
     t("enlargeManga").replace("{name}", m.name));
   var ul = document.getElementById("mFacts"); ul.innerHTML = "";
@@ -740,6 +890,89 @@ function select(i){
   });
 }
 select(0);
+
+/* ---------- real ⇄ anime slider ----------
+   touch-action: pan-y (CSS) hands vertical gestures to the browser, so
+   page scroll-down over the image is never trapped; this code only
+   follows horizontal movement. */
+var artSlider = document.getElementById("artSlider");
+var artTrack = document.getElementById("artTrack");
+var artSlides = artTrack.children;
+var artPrev = document.getElementById("artPrev");
+var artNext = document.getElementById("artNext");
+var pillReal = document.getElementById("pillReal");
+var pillAnime = document.getElementById("pillAnime");
+
+function syncArtHeight(){
+  var h = artSlides[artIndex].offsetHeight;
+  if (h > 0) artSlider.style.height = h + "px";
+}
+function goToArt(i){
+  artIndex = Math.max(0, Math.min(artSlides.length - 1, i));
+  artTrack.classList.remove("dragging");
+  artTrack.style.transform = "translateX(" + (-artIndex * 100) + "%)";
+  artPrev.disabled = artIndex === 0;
+  artNext.disabled = artIndex === artSlides.length - 1;
+  pillReal.setAttribute("aria-pressed", artIndex === 0 ? "true" : "false");
+  pillAnime.setAttribute("aria-pressed", artIndex === 1 ? "true" : "false");
+  updateArtCaption();
+  syncArtHeight();
+}
+artPrev.addEventListener("click", function(){ goToArt(artIndex - 1); });
+artNext.addEventListener("click", function(){ goToArt(artIndex + 1); });
+pillReal.addEventListener("click", function(){ goToArt(0); });
+pillAnime.addEventListener("click", function(){ goToArt(1); });
+artSlider.addEventListener("keydown", function(e){
+  if (e.key === "ArrowLeft") { goToArt(artIndex - 1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { goToArt(artIndex + 1); e.preventDefault(); }
+});
+
+var dragStartX = null, dragStartY = 0, dragDX = 0, artDragging = false, suppressArtClick = false;
+artSlider.addEventListener("pointerdown", function(e){
+  if (e.target.closest && e.target.closest(".art-nav")) return;
+  dragStartX = e.clientX; dragStartY = e.clientY; dragDX = 0; artDragging = false;
+});
+window.addEventListener("pointermove", function(e){
+  if (dragStartX === null) return;
+  dragDX = e.clientX - dragStartX;
+  if (!artDragging) {
+    /* vertical-dominant movement is page scroll: leave it alone */
+    if (Math.abs(e.clientY - dragStartY) > Math.abs(dragDX)) return;
+    if (Math.abs(dragDX) < 6) return;
+    artDragging = true;
+  }
+  var dx = dragDX;
+  /* resistance at the edges */
+  if ((artIndex === 0 && dx > 0) ||
+      (artIndex === artSlides.length - 1 && dx < 0)) dx = dx * 0.35;
+  artTrack.classList.add("dragging");
+  artTrack.style.transform =
+    "translateX(" + (-artIndex * artSlider.clientWidth + dx) + "px)";
+}, {passive:true});
+function endArtDrag(cancelled){
+  if (dragStartX === null) return;
+  var dx = dragDX;
+  dragStartX = null; dragDX = 0; artDragging = false;
+  if (!cancelled && Math.abs(dx) > 8) {
+    suppressArtClick = true;
+    setTimeout(function(){ suppressArtClick = false; }, 350);
+  }
+  if (!cancelled && dx <= -40) goToArt(artIndex + 1);
+  else if (!cancelled && dx >= 40) goToArt(artIndex - 1);
+  else goToArt(artIndex);
+}
+window.addEventListener("pointerup", function(){ endArtDrag(false); });
+window.addEventListener("pointercancel", function(){ endArtDrag(true); });
+/* a swipe must not also tap-to-enlarge */
+artSlider.addEventListener("click", function(e){
+  if (suppressArtClick) { e.preventDefault(); e.stopPropagation(); suppressArtClick = false; }
+}, true);
+
+window.addEventListener("resize", syncArtHeight);
+window.addEventListener("load", syncArtHeight);
+document.getElementById("sheetImg").addEventListener("load", syncArtHeight);
+document.getElementById("mangaImg").addEventListener("load", syncArtHeight);
+goToArt(0);
 
 /* lightbox */
 var lb = document.getElementById("lightbox");
@@ -902,6 +1135,7 @@ function applyLanguage(next){
     var im = b.querySelector("img");
     if (im) im.alt = members[j].name + " " + t("characterSheet");
   });
+  renderLyrics();
   select(current);
 }
 document.querySelectorAll(".lang-switch button").forEach(function(b){
