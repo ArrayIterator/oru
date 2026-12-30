@@ -2549,6 +2549,9 @@ function playAudio(){
   else if (!everPlayedBases[currentBase])
     startFlash(currentEffectButtons());
   syncFeaturedUI(); /* ikon + efek langsung, ora ngenteni event */
+  /* saben play metadata notification ditulis ulang
+     melu lagu sing saiki, ora nyangkut lagu lawas */
+  if (typeof syncMediaSession === "function") syncMediaSession(true);
   /* progress langsung biru melu button teko klik */
   if (typeof rowBolts !== "undefined" && rowBolts) redrawBoltPairStatic();
   startBolt();
@@ -2788,11 +2791,28 @@ function syncMediaSession(force){
   if (!mediaSessionSupported() ||
       typeof MEDIA_TRACKS === "undefined") return;
   var ms = navigator.mediaSession;
-  if (mediaSessionBase !== currentBase) {
+  var baseChanged = mediaSessionBase !== currentBase;
+  if (baseChanged) {
     mediaSessionBase = currentBase;
     mediaPosShown = -1; mediaDurShown = -1;
+  }
+  /* Metadata DITULIS ULANG saben ganti lagu LAN saben
+     force (play / playing / loadedmetadata / seek /
+     bali fokus), ora mung sepisan pas currentBase
+     ganti: pas prev/next teko notification, metadata
+     lagu anyar ditulis nalika src lagu lawas isih
+     kepasang nang <audio> (src anyar isih diverifikasi
+     IndexedDB), banjur src diganti blob lan Chrome
+     Android iso nglirwakno / mbalekno metadata iku
+     nang lagu lawas — judhul + thumbnail notification
+     nyangkut lagu sakdurunge senajan lagu anyar wes
+     muni. Nulis ulang sakwise src kepasang lan pas
+     tenan muni njaga judhul/artis/album/artwork
+     notification mesthi melu lagu sing lagi muni. */
+  if (baseChanged || force) {
     var track = MEDIA_TRACKS[currentBase] || {};
-    var title = activeRow
+    var title = (activeRow &&
+        activeRow.getAttribute("data-src") === currentBase)
       ? activeRow.getAttribute("data-title")
       : (track.title || "ORU");
     var artwork = (track.artwork || []).map(function(item){
@@ -2849,8 +2869,20 @@ function mediaStep(dir){
   if (!rows.length) return;
   var i = rows.indexOf(activeRow);
   if (i < 0) i = 0;
+  /* prev/next teko notification mesthi miwiti teko
+     0:00, ora nerusno posisi kesimpen. Prev pas lagu
+     wes mlaku luwih teko 3 detik = restart lagu sing
+     saiki teko awal; prev pas isih nang awal (<= 3
+     detik) = lagu sakdurunge teko awal. Next mesthi
+     lagu sabanjure teko awal. Klik lagu nang halaman
+     tetep nerusno posisi kesimpen kaya sadurunge. */
+  if (dir < 0 && activeRow &&
+      mediaPosition(mediaDuration()) > 3) {
+    loadTrack(currentBase, activeRow, {startAtZero:true});
+    return;
+  }
   var row = rows[(i + dir + rows.length) % rows.length];
-  loadTrack(row.getAttribute("data-src"), row);
+  loadTrack(row.getAttribute("data-src"), row, {startAtZero:true});
 }
 function mediaSeekTo(t){
   var dur = mediaDuration();
@@ -3494,7 +3526,25 @@ if (islandDesktopMq.addEventListener)
     if (e.matches && islandLyricsOpen) setIslandLyrics(false, true);
   });
 
-function loadTrack(base, row){
+function loadTrack(base, row, opts){
+  var startAtZero = !!(opts && opts.startAtZero);
+  if (pendingBase === base && startAtZero) {
+    /* prev/next notification nang lagu sing src-ne
+       isih diverifikasi: ojo dibatalno kaya klik
+       maneh nang halaman — tetep play, nanging
+       teko 0:00 */
+    savedPos[base] = 0;
+    if (base === FEATURED_BASE) featuredPos = 0;
+    pendingSeekPos = null;
+    intendedPlaying = true;
+    awaitingMetadataFlash = true;
+    ensureAnalyser();
+    if (row) syncRowSeekUI(row, 0);
+    syncFeaturedUI();
+    syncMediaSession(true); /* metadata + posisi 0:00 lagu iki */
+    startBolt();
+    return;
+  }
   if (pendingBase === base) {
     /* src isih diverifikasi IndexedDB: klik maneh =
        batalno play (utawa nerusno nek wes dibatalno) */
@@ -3520,6 +3570,17 @@ function loadTrack(base, row){
     return;
   }
   if (base === currentBase && loadedBase === base && audio.src) {
+    if (startAtZero) {
+      /* prev/next notification muter bali nang lagu
+         sing padha: miwiti maneh teko 0:00 lan tetep
+         play, ora pause */
+      seekCurrentTo(0);
+      if (!intendedPlaying || audio.ended) playAudio();
+      syncProgress();
+      syncFeaturedUI();
+      syncMediaSession(true);
+      return;
+    }
     /* same song, same file: just pause / resume, position kept */
     toggle();
     return;
@@ -3551,6 +3612,12 @@ function loadTrack(base, row){
   actualPlaying = false;
   currentBase = base;
   activeRow = row;
+  if (startAtZero) {
+    /* prev/next notification: posisi kesimpen lagu
+       target dibusak, resumePos nang ngisor dadi 0 */
+    savedPos[base] = 0;
+    if (isFeaturedCurrent()) featuredPos = 0;
+  }
   if (prevRow) resetRow(prevRow); /* beku nang posisi kesimpen */
   /* prevRow inactive: wave beku nang posisine; lagu anyar
      bar garis gray tipis sek nganti wave metu pas muni */
@@ -3587,6 +3654,10 @@ function loadTrack(base, row){
   actualPlaying = false;
   ensureAnalyser(); /* nang njero tap, ben context oleh start */
   syncFeaturedUI();
+  /* metadata notification langsung melu lagu anyar
+     (judhul + thumbnail), posisi melu resumePos/0:00;
+     ditulis ulang maneh sakwise src kepasang + muni */
+  syncMediaSession(true);
   if (typeof rowBolts !== "undefined" && rowBolts) redrawBoltPairStatic();
   startBolt();
   /* cek IndexedDB sek: blob terverifikasi (hash cocok,
@@ -3614,6 +3685,10 @@ function loadTrack(base, row){
       return;
     }
     setAudioSrc(res.url, res.kind, base);
+    /* src lagu anyar wes kepasang: metadata ditulis
+       ulang nang kene, soale tulisan sakdurunge src
+       ganti iso dilirwakno Chrome Android */
+    syncMediaSession(true);
     playAudio();
   });
 }
@@ -3795,6 +3870,10 @@ audio.addEventListener("loadedmetadata", function(){
     startFlash(currentEffectButtons());
   syncProgress();
   syncFeaturedUI();
+  /* metadata file lagu iki wes metu: judhul +
+     thumbnail notification ditulis ulang melu lagu
+     iki, durasi/posisi nganggo nilai tenan */
+  syncMediaSession(true);
 });
 /* canplay: now the audio can actually play, so apply any seek
    position saved before it was ready. progress retries after
@@ -3886,6 +3965,7 @@ audio.addEventListener("error", function(){
     canOgg = false;
     setAudioSrc(currentBase + ".mp3", "mp3", currentBase);
   }
+  syncMediaSession(true); /* src ganti fallback: metadata tetep lagu iki */
   audio.addEventListener("loadedmetadata", function restore(){
     audio.removeEventListener("loadedmetadata", restore);
     /* saved seek target is applied by the canplay listener */
