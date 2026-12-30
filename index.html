@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="icon" type="image/webp" sizes="256x256" href="assets/favicon.webp">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <title>ORU — 変わらないリズム</title>
 <link rel="canonical" href="https://oru-official.vercel.app/?lang=jp">
 <link rel="alternate" hreflang="ja" href="https://oru-official.vercel.app/?lang=jp">
@@ -486,8 +489,11 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
   transform:translate(-50%,26px) scale(.9);
   width:168px;height:48px;border-radius:999px;
   background:rgba(10,12,11,.92);color:#fff;
-  -webkit-backdrop-filter:blur(14px) saturate(1.25);
-  backdrop-filter:blur(14px) saturate(1.25);
+  /* blur 8px (dudu 14): background-e wes 92% opaque,
+     bedane ora ketok, nanging backdrop sing kudu
+     disample saben scroll luwih entheng nang mobile */
+  -webkit-backdrop-filter:blur(8px) saturate(1.25);
+  backdrop-filter:blur(8px) saturate(1.25);
   box-shadow:0 18px 44px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.09);
   display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;
   overflow:hidden;opacity:0;pointer-events:none;
@@ -566,8 +572,8 @@ footer .f-note{max-width:560px;margin:14px auto 0;padding:0 20px;
   min-height:42px;padding:9px 18px;border-radius:999px;
   border:1px solid rgba(255,255,255,.35);
   background:rgba(16,20,19,.74);color:#fff;
-  -webkit-backdrop-filter:blur(10px) saturate(1.25);
-  backdrop-filter:blur(10px) saturate(1.25);
+  -webkit-backdrop-filter:blur(6px) saturate(1.25);
+  backdrop-filter:blur(6px) saturate(1.25);
   box-shadow:0 10px 26px rgba(0,0,0,.45);
   font-size:12.5px;font-weight:900;letter-spacing:.14em;
   opacity:0;visibility:hidden;transform:translateY(8px);
@@ -1756,7 +1762,99 @@ var canOgg = !!(audio.canPlayType && audio.canPlayType('audio/ogg; codecs="opus"
    (see the .is-playing CSS) — font glyphs sat off-centre */
 var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M6.5 5v14l11-7z"/></svg>';
 var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg>';
+/* ---------- OPTIMASI CANVAS / FRAME ----------
+   Visual + prilaku persis padha, mung kerjane sing
+   dikurangi: canvas offscreen ora digambar
+   (IntersectionObserver, rootMargin 160px ben wes
+   siap sakdurunge mlebu layar pas scroll cepet),
+   DPR canvas dibatasi (mobile 1.5, desktop 2 —
+   glow-e alus, bedane ora ketok nanging piksel sing
+   diraster mudhun akeh), glow tanpa shadowBlur
+   (lapisan stroke redup sing rupane padha), siji
+   master rAF gawe progress + thunder, lan DOM
+   write sing nilaine ora owah diskip (innerHTML
+   ikon, textContent detik, value seek, CSS var).
+   Ukuran button/row di-cache, ora maca layout
+   saben frame; cache dibusak pas ambane layar
+   owah (resize dhuwur tok teko URL bar mobile ora
+   ngganggu scroll). */
+var canvasDprValue = 1;
+function computeCanvasDpr(){
+  var cap = (window.matchMedia &&
+    window.matchMedia("(max-width: 820px)").matches) ? 1.5 : 2;
+  canvasDprValue = Math.min(window.devicePixelRatio || 1, cap);
+  return canvasDprValue;
+}
+computeCanvasDpr();
+function canvasDpr(){ return canvasDprValue; }
+var canvasVisible = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+var canvasVisibleCb = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+var canvasIO = null;
+function observeCanvasVisibility(el, onVisible){
+  if (!el || !canvasVisible) return;
+  if (!canvasVisible.has(el)) canvasVisible.set(el, true);
+  if (onVisible) canvasVisibleCb.set(el, onVisible);
+  if (!window.IntersectionObserver) return;
+  if (!canvasIO) {
+    canvasIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var was = canvasVisible.get(en.target);
+        canvasVisible.set(en.target, en.isIntersecting);
+        if (en.isIntersecting && !was) {
+          var cb = canvasVisibleCb.get(en.target);
+          if (cb) cb();
+        }
+      });
+    }, {rootMargin:"160px 0px"});
+  }
+  canvasIO.observe(el);
+}
+function isCanvasVisible(el){
+  return !canvasVisible || canvasVisible.get(el) !== false;
+}
+var btnSizeCache = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+var btnDrawnState = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+var iconStateCache = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+var rowElsCache = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+function rowEls(row){
+  var els = rowElsCache ? rowElsCache.get(row) : null;
+  if (!els) {
+    els = {
+      btn:row.querySelector(".track-play"),
+      seek:row.querySelector(".t-seek"),
+      barI:row.querySelector(".t-bar i"),
+      dur:row.querySelector(".t-dur"),
+      thumb:row.querySelector(".thumb"),
+      romaji:row.querySelector(".t-romaji")
+    };
+    if (rowElsCache) rowElsCache.set(row, els);
+  }
+  return els;
+}
+function setText(el, txt){
+  if (el && el.textContent !== txt) el.textContent = txt;
+}
+function setInputValue(input, v){
+  if (input && +input.value !== v) input.value = v;
+}
+function setAriaValueText(input, txt){
+  if (input && input.getAttribute("aria-valuetext") !== txt)
+    input.setAttribute("aria-valuetext", txt);
+}
+var lastPerfResizeW = window.innerWidth;
+window.addEventListener("resize", function(){
+  if (window.innerWidth === lastPerfResizeW) return;
+  lastPerfResizeW = window.innerWidth;
+  computeCanvasDpr();
+  if (typeof WeakMap !== "undefined") {
+    btnSizeCache = new WeakMap(); /* ukuran button owah: ukur ulang */
+    btnDrawnState = new WeakMap(); /* thunder beku digambar ulang ukuran anyar */
+  }
+});
 function setPlayIcon(el, playing){
+  playing = !!playing;
+  if (iconStateCache && iconStateCache.get(el) === playing) return;
+  if (iconStateCache) iconStateCache.set(el, playing);
   var bolt = el.querySelector(".btn-bolt");
   el.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
   if (bolt) el.appendChild(bolt); /* canvas thunder ora melu kehapus */
@@ -1785,21 +1883,40 @@ function ensureBtnThunder(el){
   c.setAttribute("aria-hidden", "true");
   el.appendChild(c);
   btnThunderBtns.push(el);
+  /* offscreen ora digambar; mlebu layar maneh thunder
+     beku (played) digambar ulang, sing lagi play
+     diterusno master loop frame sabanjure */
+  observeCanvasVisibility(el, function(){
+    if (el.classList.contains("is-played")) {
+      if (btnDrawnState) btnDrawnState.delete(el);
+      drawBtnThunder(el, "played");
+    }
+  });
 }
 function clearBtnThunder(el){
   if (!el) return;
+  /* wes resik: ojo clearRect bola-bali saben refresh */
+  if (btnDrawnState && !btnDrawnState.has(el)) return;
+  if (btnDrawnState) btnDrawnState.delete(el);
   var c = el.querySelector(".btn-bolt");
   if (c && c.width) c.getContext("2d").clearRect(0, 0, c.width, c.height);
 }
 function drawBtnThunder(el, mode, now, clearCanvas){
   mode = mode || "beat"; /* beat | played | loading | flash */
+  if (!isCanvasVisible(el)) return; /* offscreen: ora digambar */
   now = (typeof now === "number") ? now : performance.now();
   var c = el.querySelector(".btn-bolt");
   if (!c) return;
-  var size = el.clientWidth;
-  if (!size) return;
+  /* ukuran button di-cache (dibusek pas resize ambane
+     layar): ora maca layout saben frame */
+  var size = btnSizeCache ? btnSizeCache.get(el) : 0;
+  if (!size) {
+    size = el.clientWidth;
+    if (!size) return;
+    if (btnSizeCache) btnSizeCache.set(el, size);
+  }
   var total = size; /* ora ono outer: canvas persis sak button */
-  var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  var dpr = canvasDpr();
   if (c.width !== Math.round(total * dpr)) {
     c.width = Math.round(total * dpr);
     c.height = Math.round(total * dpr);
@@ -1857,6 +1974,26 @@ function drawBtnThunder(el, mode, now, clearCanvas){
            Math.sin(a * 13 + seed * 1.7) * 0.35 +
            Math.sin(a * 23 + seed * 2.3) * 0.2;
   }
+  /* Glow tanpa shadowBlur: path filamen dibangun
+     sepisan (Path2D), banjur distroke lapisan lebar
+     redup nang ngisore filamen padhet — rupane padha
+     karo shadow glow sing lawas (warna, alpha, ambane
+     filamen, lan jembare glow melu nilai sing padha),
+     nanging ora ono blur pass sing larang saben
+     stroke saben frame. */
+  function glowStroke(path, rgb, alpha, width, blur){
+    if (blur > 0) {
+      ctx.strokeStyle = "rgba(" + rgb + "," + (alpha * 0.30) + ")";
+      ctx.lineWidth = width + blur * 0.95;
+      if (path) ctx.stroke(path); else ctx.stroke();
+      ctx.strokeStyle = "rgba(" + rgb + "," + (alpha * 0.48) + ")";
+      ctx.lineWidth = width + blur * 0.45;
+      if (path) ctx.stroke(path); else ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(" + rgb + "," + alpha + ")";
+    ctx.lineWidth = width;
+    if (path) ctx.stroke(path); else ctx.stroke();
+  }
   for (var f = 0; f < 3; f++) {
     var baseR, amp;
     if (mode === "loading") { baseR = r - 2.2 - f * 2.6; amp = 2.4 - f * 0.4; }
@@ -1864,7 +2001,9 @@ function drawBtnThunder(el, mode, now, clearCanvas){
     else if (mode === "played") { baseR = r - 2.2 - f * 2.6; amp = 1.7 * (1 - f * 0.2); }
     else { baseR = r - 2.2 - f * 2.6 + beat * 0.7 * (1 - f * 0.3);
            amp = (0.5 + drive * 3.4) * (1 - f * 0.22); }
-    ctx.beginPath();
+    var path = window.Path2D ? new Path2D() : null;
+    var target = path || ctx;
+    if (!path) ctx.beginPath();
     var steps = 96;
     for (var i = 0; i <= steps; i++) {
       var a = i / steps * Math.PI * 2;
@@ -1881,56 +2020,37 @@ function drawBtnThunder(el, mode, now, clearCanvas){
         off = jag(t, f * 5.1) * amp;
       var rr = baseR + off;
       var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      if (i === 0) target.moveTo(x, y); else target.lineTo(x, y);
     }
-    ctx.closePath();
+    target.closePath();
     if (mode === "beat") {
-      ctx.strokeStyle = "rgba(56,160,255," +
-        Math.min(1, 0.42 - f * 0.11 + beat * 0.38) + ")";
-      ctx.lineWidth = 2.8 + beat * 1.1 - f * 0.7;
-      ctx.shadowColor = "rgba(56,160,255,.9)";
-      ctx.shadowBlur = 5 + beat * 11;
-      ctx.stroke();
+      glowStroke(path, "56,160,255",
+        Math.min(1, 0.42 - f * 0.11 + beat * 0.38),
+        2.8 + beat * 1.1 - f * 0.7, 5 + beat * 11);
       if (f === 0) { /* inti putih-biru filamen utama */
-        ctx.strokeStyle = "rgba(234,247,255," +
-          Math.min(1, 0.5 + beat * 0.5) + ")";
-        ctx.lineWidth = 1 + beat * 0.5;
-        ctx.shadowBlur = 2 + beat * 4;
-        ctx.stroke();
+        glowStroke(path, "234,247,255",
+          Math.min(1, 0.5 + beat * 0.5),
+          1 + beat * 0.5, 2 + beat * 4);
       }
     } else if (mode === "played") {
       /* wes tau played: efek tetep, mung warna orange */
-      ctx.strokeStyle = "rgba(255,106,42," + (0.52 - f * 0.12) + ")";
-      ctx.lineWidth = 2.6 - f * 0.6;
-      ctx.shadowColor = "rgba(255,106,42,.9)";
-      ctx.shadowBlur = 7;
-      ctx.stroke();
-      if (f === 0) {
-        ctx.strokeStyle = "rgba(255,190,120,.8)";
-        ctx.lineWidth = 1;
-        ctx.shadowBlur = 3;
-        ctx.stroke();
-      }
+      glowStroke(path, "255,106,42", 0.52 - f * 0.12,
+        2.6 - f * 0.6, 7);
+      if (f === 0)
+        glowStroke(path, "255,190,120", 0.8, 1, 3);
     } else if (mode === "loading") {
       /* thunder biru spinning, dudu fire: inti putih-biru,
          tengah biru, njero biru tuwa */
-      var lc = ["rgba(234,247,255,.95)", "rgba(56,160,255,.85)",
-                "rgba(30,120,255,.75)"];
-      ctx.strokeStyle = lc[f];
-      ctx.lineWidth = [1.6, 2.8, 3.4][f];
-      ctx.shadowColor = lc[f];
-      ctx.shadowBlur = 12;
-      ctx.stroke();
+      var lc = ["234,247,255", "56,160,255", "30,120,255"];
+      var la = [0.95, 0.85, 0.75];
+      glowStroke(path, lc[f], la[f], [1.6, 2.8, 3.4][f], 12);
     } else { /* flash */
-      var fc = ["rgba(255,255,255,", "rgba(120,205,255,",
-                "rgba(56,160,255,"];
-      ctx.strokeStyle = fc[f] + (fa * [1, 0.9, 0.55][f]) + ")";
-      ctx.lineWidth = [2.2, 4, 5.5][f] * (1 - fp * 0.35);
-      ctx.shadowColor = "rgba(120,205,255,.95)";
-      ctx.shadowBlur = 4 + 18 * fa;
-      ctx.stroke();
+      var fc = ["255,255,255", "120,205,255", "56,160,255"];
+      glowStroke(path, fc[f], fa * [1, 0.9, 0.55][f],
+        [2.2, 4, 5.5][f] * (1 - fp * 0.35), 4 + 18 * fa);
     }
   }
+  if (btnDrawnState) btnDrawnState.set(el, mode);
   ctx.shadowBlur = 0;
   ctx.restore();
 }
@@ -1991,11 +2111,18 @@ function refreshButtonStates(){
       !playing && row === activeRow && !!everPlayedBases[base]);
     row.classList.toggle("bolt-on", playing);
     setPlayIcon(btn, playing);
-    btn.setAttribute("aria-label",
-      tf(playing ? "pauseTrack" : "playTrack",
-         row.getAttribute("data-title")));
+    var btnLabel = tf(playing ? "pauseTrack" : "playTrack",
+      row.getAttribute("data-title"));
+    if (btn.getAttribute("aria-label") !== btnLabel)
+      btn.setAttribute("aria-label", btnLabel);
     if (!playing) {
-      if (everPlayedBases[base]) drawBtnThunder(btn, "played");
+      /* thunder beku cukup digambar sepisan (refresh iki
+         iso diceluk saben frame): digambar ulang mung
+         nek durung tau / resize / mlebu layar maneh */
+      if (everPlayedBases[base]) {
+        if (!btnDrawnState || btnDrawnState.get(btn) !== "played")
+          drawBtnThunder(btn, "played");
+      }
       else if (flashBtns.indexOf(btn) === -1) clearBtnThunder(btn);
     }
   });
@@ -2006,14 +2133,22 @@ function refreshButtonStates(){
     !fPlaying && !!everPlayedBases[FEATURED_BASE]);
   playBtn.classList.toggle("is-flash", flashBtns.indexOf(playBtn) !== -1);
   setPlayIcon(playBtn, fPlaying);
-  playBtn.setAttribute("aria-label", fPlaying ? t("pause") : t("play"));
+  var playLabel = fPlaying ? t("pause") : t("play");
+  if (playBtn.getAttribute("aria-label") !== playLabel)
+    playBtn.setAttribute("aria-label", playLabel);
   if (!fPlaying) {
-    if (everPlayedBases[FEATURED_BASE]) drawBtnThunder(playBtn, "played");
+    if (everPlayedBases[FEATURED_BASE]) {
+      if (!btnDrawnState || btnDrawnState.get(playBtn) !== "played")
+        drawBtnThunder(playBtn, "played");
+    }
     else if (flashBtns.indexOf(playBtn) === -1) clearBtnThunder(playBtn);
   }
 }
+var seekFillShown = null;
 function updateSeekFill(){
-  var pct = seek.value / 10;
+  var pct = Math.round(seek.value / 10 * 10) / 10;
+  if (pct === seekFillShown) return;
+  seekFillShown = pct;
   seek.style.setProperty("--seek-pct", pct + "%");
 }
 
@@ -2047,6 +2182,7 @@ function seekCurrentTo(t){
      target-e wae nganti src lagu iki kepasang */
   if (pendingBase || loadedBase !== currentBase) {
     pendingSeekPos = t;
+    syncMediaSession(true);
     return;
   }
   pendingSeekPos = (audioCanSeekTo(t) && trySetSeek(t)) ? null : t;
@@ -2055,6 +2191,7 @@ function seekCurrentTo(t){
        even while paused (preload was metadata-only) */
     try { audio.preload = "auto"; } catch (e) {}
   }
+  syncMediaSession(true); /* seek teko ngendi wae: posisi Chrome langsung melu */
 }
 function applyPendingSeek(){
   if (pendingSeekPos === null) return;
@@ -2081,14 +2218,16 @@ function rowSavedPos(row){
 function syncRowSeekUI(row, pos, showTime){
   var d = rowDur(row);
   var ratio = d ? Math.max(0, Math.min(1, pos / d)) : 0;
-  var input = row.querySelector(".t-seek");
-  if (input) {
-    input.value = Math.round(ratio * 1000);
-    if (d) input.setAttribute("aria-valuetext", fmt(pos) + " / " + fmt(d));
+  var els = rowEls(row);
+  if (els.seek) {
+    setInputValue(els.seek, Math.round(ratio * 1000));
+    if (d) setAriaValueText(els.seek, fmt(pos) + " / " + fmt(d));
   }
-  row.querySelector(".t-bar i").style.width = (ratio * 100) + "%";
-  row.querySelector(".t-dur").textContent =
-    (showTime || pos > 0) && d ? fmt(pos) + " / " + fmt(d) : fmt(d);
+  var barW = (Math.round(ratio * 1000) / 10) + "%";
+  if (els.barI && els.barI.style.width !== barW)
+    els.barI.style.width = barW;
+  setText(els.dur,
+    (showTime || pos > 0) && d ? fmt(pos) + " / " + fmt(d) : fmt(d));
 }
 function fmt(s){
   if (!isFinite(s) || s < 0) return "0:00";
@@ -2453,16 +2592,17 @@ function syncFeaturedUI(){
   setPlayIcon(heroDisc, playing);
   heroLabel.textContent = playing ? t("pause") : t("playSong");
   if (!isFeaturedCurrent()) {
-    cur.textContent = fmt(featuredPos);
-    dur.textContent = fmt(featuredDur);
+    setText(cur, fmt(featuredPos));
+    setText(dur, fmt(featuredDur));
     if (!seeking && rowSeeking !== featuredRow && featuredDur)
-      seek.value = Math.round(featuredPos / featuredDur * 1000);
+      setInputValue(seek, Math.round(featuredPos / featuredDur * 1000));
     if (featuredRow && rowSeeking !== featuredRow)
       syncRowSeekUI(featuredRow, featuredPos);
   }
   syncProgressColors();
   refreshButtonStates();
   syncIsland(); /* Dynamic Island melu state play/pause + lagu aktif */
+  syncMediaSession(); /* notification / popup Chrome melu state + lagu aktif */
 }
 /* the playing row reads audio.currentTime; the featured seek/time
    only move while Kawaranai itself is the current track */
@@ -2486,9 +2626,9 @@ function syncProgress(){
   if (isFeaturedCurrent()) {
     if (d) featuredDur = d;
     featuredPos = shown;
-    if (!seeking && fd) seek.value = Math.round(shown / fd * 1000);
-    cur.textContent = fmt(shown);
-    if (fd) dur.textContent = fmt(fd);
+    if (!seeking && fd) setInputValue(seek, Math.round(shown / fd * 1000));
+    setText(cur, fmt(shown));
+    if (fd) setText(dur, fmt(fd));
     updateSeekFill();
   } else {
     syncFeaturedUI();
@@ -2496,25 +2636,259 @@ function syncProgress(){
   if (activeRow) {
     var rd = isFeaturedCurrent() ? fd : (d || rowDur(activeRow));
     var ratio = rd ? shown / rd : 0;
-    activeRow.querySelector(".t-bar i").style.width = (ratio * 100) + "%";
-    var rSeek = activeRow.querySelector(".t-seek");
-    if (rSeek && rowSeeking !== activeRow)
-      rSeek.value = Math.round(Math.max(0, Math.min(1, ratio)) * 1000);
-    if (rSeek && rd)
-      rSeek.setAttribute("aria-valuetext", fmt(shown) + " / " + fmt(rd));
-    if (rd) activeRow.querySelector(".t-dur").textContent =
+    var els = rowEls(activeRow);
+    var barW = (Math.round(Math.max(0, Math.min(1, ratio)) * 1000) / 10) + "%";
+    if (els.barI && els.barI.style.width !== barW)
+      els.barI.style.width = barW;
+    if (els.seek && rowSeeking !== activeRow)
+      setInputValue(els.seek,
+        Math.round(Math.max(0, Math.min(1, ratio)) * 1000));
+    if (els.seek && rd)
+      setAriaValueText(els.seek, fmt(shown) + " / " + fmt(rd));
+    if (rd) setText(els.dur,
       (intendedPlaying || everPlayedBases[currentBase] || shown > 0) &&
       !audio.ended
-        ? fmt(shown) + " / " + fmt(rd) : fmt(rd);
+        ? fmt(shown) + " / " + fmt(rd) : fmt(rd));
   }
   updateIslandProgress(); /* detik island melu mlaku */
+  syncMediaSession(); /* posisi notification Chrome melu mlaku (dithrottle) */
 }
-var rafId = null;
-function tick(){
+/* Siji master rAF gawe kabeh: progress/detik (tick
+   lawas) + thunder/beatwave/EQ (boltLoop lawas)
+   digabung, ora ono loro loop sing mlaku bareng.
+   Loop mung urip pas ono sing kudu obah (lagu muni /
+   loading / flash), lan ora tau dischedule pas
+   document hidden — audio background tetep muni
+   teko <audio>, sing mandheg mung gambarane;
+   bali nang ngarep visibilitychange nguripno maneh. */
+var frameRaf = null;
+function frameLoop(now){
+  frameRaf = null;
+  if (document.hidden) return;
+  var tickActive = !audio.paused && !audio.ended;
+  /* reduced-motion: thunder tetep statis kaya sadurunge,
+     master loop mung ngurusi progress/detik */
+  var boltActive = (typeof reduceMotion === "undefined" ||
+    !reduceMotion) && (intendedPlaying || flashActive());
+  if (!tickActive && !boltActive) return;
+  if (tickActive) syncProgress();
+  if (boltActive) boltFrameStep(now);
+  if ((!audio.paused && !audio.ended) ||
+      ((typeof reduceMotion === "undefined" || !reduceMotion) &&
+       (intendedPlaying || flashActive())))
+    frameRaf = requestAnimationFrame(frameLoop);
+}
+function ensureFrameLoop(){
+  if (frameRaf === null && !document.hidden)
+    frameRaf = requestAnimationFrame(frameLoop);
+}
+function startTick(){ ensureFrameLoop(); }
+
+/* ---------- MEDIA SESSION / BACKGROUND PLAYBACK ----------
+   Ben Chrome (Android utamane) nampilno audio nang
+   notification + popup player lan lagu TETEP MUNI
+   pas tab didelikno / layar mati: metadata dikirim
+   saben ganti lagu (judhul, artis おる (ORU), album,
+   lan THUMBNAIL lagu iku dhewe dadi artwork — JPG
+   salinan thumbnail sing padha, ukuran 512 + 1280,
+   ben notification Android mesti iso maca gambare),
+   playbackState melu play/pause tenan, posisi
+   dikirim nganggo setPositionState (Chrome
+   ngekstrapolasi antar update, dadi progress
+   notification tetep mlaku senajan timeupdate
+   dithrottle nang background), lan kabeh tombol
+   notification (play/pause/prev/next/seek) disambung
+   nang player sing padha karo halaman iki — ora ono
+   player kapindho. Audio dhewe tetep <audio> biasa
+   sing output-e ora dijupuk alih Web Audio (deloken
+   ensureAnalyser), iku sing njaga background-e. */
+var MEDIA_TRACKS = {
+  "assets/kawaranai-rizumu": {title:"変わらないリズム", artwork:[
+    ["assets/kawaranai-rizumu-media-512.jpg", "512x288"],
+    ["assets/kawaranai-rizumu-media.jpg", "1280x720"]]},
+  "assets/garasu-no-tou": {title:"ガラスの塔", artwork:[
+    ["assets/garasu-no-tou-media-512.jpg", "512x288"],
+    ["assets/garasu-no-tou-media.jpg", "1280x720"]]},
+  "assets/oru-ningen": {title:"おる人間", artwork:[
+    ["assets/oru-ningen-media-512.jpg", "512x512"],
+    ["assets/oru-ningen-media.jpg", "1280x1280"]]},
+  "assets/wasurerareta-koe": {title:"忘れられた声", artwork:[
+    ["assets/wasurerareta-koe-media-512.jpg", "512x288"],
+    ["assets/wasurerareta-koe-media.jpg", "1280x720"]]},
+  "assets/o-yurushi-mukae": {title:"お許し迎え", artwork:[
+    ["assets/o-yurushi-mukae-media-512.jpg", "512x288"],
+    ["assets/o-yurushi-mukae-media.jpg", "1280x720"]]}
+};
+var mediaSessionBase = null, mediaSessionState = null;
+var mediaPosShown = -1, mediaDurShown = -1, mediaRateShown = 0;
+function mediaSessionSupported(){
+  return !!("mediaSession" in navigator && navigator.mediaSession);
+}
+function mediaDuration(){
+  /* metadata file sing saiki: paling bener. Pas src lagu
+     anyar durung kepasang (pendingBase), audio.duration
+     isih duweke lagu lawas — nganggo label durasi barise. */
+  if (loadedBase === currentBase &&
+      isFinite(audio.duration) && audio.duration > 0)
+    return audio.duration;
+  if (activeRow) {
+    var d = parseDurLabel(activeRow);
+    if (d) return d;
+    var label = activeRow.querySelector(".t-dur");
+    if (label) {
+      var p = label.textContent.split("/").pop().split(":");
+      d = (+p[0] || 0) * 60 + (+p[1] || 0);
+      if (d) return d;
+    }
+  }
+  return featuredDur || 0;
+}
+function mediaPosition(dur){
+  var pos;
+  if (audio.ended && loadedBase === currentBase) pos = dur;
+  else if (pendingSeekPos !== null) pos = pendingSeekPos;
+  else if (!pendingBase && loadedBase === currentBase)
+    pos = audio.currentTime || 0;
+  else pos = savedPos[currentBase] || 0;
+  pos = Math.max(0, pos || 0);
+  return dur ? Math.min(dur, pos) : pos;
+}
+function updateMediaPosition(force){
+  if (!mediaSessionSupported() ||
+      !navigator.mediaSession.setPositionState) return;
+  var dur = mediaDuration();
+  if (!dur || !isFinite(dur)) return;
+  var pos = mediaPosition(dur);
+  var rate = audio.playbackRate || 1;
+  /* timeupdate/RAF bola-bali: cukup kirim ~saben detik,
+     utawa langsung nek force (play/pause/seek/ganti
+     lagu) / durasine owah (metadata metu) */
+  if (!force && Math.abs(pos - mediaPosShown) < 0.9 &&
+      Math.abs(dur - mediaDurShown) < 0.5 &&
+      rate === mediaRateShown) return;
+  try {
+    navigator.mediaSession.setPositionState({
+      duration:dur, playbackRate:rate, position:pos
+    });
+    mediaPosShown = pos; mediaDurShown = dur; mediaRateShown = rate;
+  } catch (e) {}
+}
+function syncMediaSession(force){
+  if (!mediaSessionSupported() ||
+      typeof MEDIA_TRACKS === "undefined") return;
+  var ms = navigator.mediaSession;
+  if (mediaSessionBase !== currentBase) {
+    mediaSessionBase = currentBase;
+    mediaPosShown = -1; mediaDurShown = -1;
+    var track = MEDIA_TRACKS[currentBase] || {};
+    var title = activeRow
+      ? activeRow.getAttribute("data-title")
+      : (track.title || "ORU");
+    var artwork = (track.artwork || []).map(function(item){
+      return {src:new URL(item[0], document.baseURI).href,
+              sizes:item[1], type:"image/jpeg"};
+    });
+    try {
+      ms.metadata = window.MediaMetadata ? new MediaMetadata({
+        title:title, artist:"おる (ORU)",
+        album:"まだ生きている", artwork:artwork
+      }) : null;
+    } catch (e) {}
+    force = true;
+  }
+  /* durung tau play blas = "none" (notification ora metu
+     sakdurunge user play); wes tau muni / lagi loading
+     play = playing/paused melu state tenan */
+  var state = (intendedPlaying && !audio.ended) ? "playing"
+    : ((everPlayedBases[currentBase] ||
+        mediaPosition(mediaDuration()) > 0) ? "paused" : "none");
+  if (mediaSessionState !== state) {
+    mediaSessionState = state;
+    try { ms.playbackState = state; } catch (e) {}
+    force = true;
+  }
+  updateMediaPosition(force);
+}
+function mediaPlay(){
+  /* tombol play notification / popup Chrome: player
+     sing padha, posisi kesimpen diterusno */
+  if (pendingBase === currentBase) {
+    if (!intendedPlaying && activeRow)
+      loadTrack(currentBase, activeRow);
+    return;
+  }
+  if ((loadedBase !== currentBase || !audio.src) && activeRow) {
+    loadTrack(currentBase, activeRow);
+    return;
+  }
+  if (audio.ended) seekCurrentTo(0);
+  playAudio();
+  syncMediaSession(true);
+}
+function mediaPause(){
+  if (pendingBase === currentBase && intendedPlaying && activeRow) {
+    loadTrack(currentBase, activeRow); /* batalno play sing isih loading */
+    return;
+  }
+  pauseAudio();
+  syncMediaSession(true);
+}
+function mediaStep(dir){
+  var rows = Array.prototype.slice.call(trackRows);
+  if (!rows.length) return;
+  var i = rows.indexOf(activeRow);
+  if (i < 0) i = 0;
+  var row = rows[(i + dir + rows.length) % rows.length];
+  loadTrack(row.getAttribute("data-src"), row);
+}
+function mediaSeekTo(t){
+  var dur = mediaDuration();
+  t = Math.max(0, dur ? Math.min(dur, t) : t);
+  seekCurrentTo(t); /* posisi kesimpen + pending nek src durung siap */
   syncProgress();
-  rafId = (!audio.paused && !audio.ended) ? requestAnimationFrame(tick) : null;
+  syncFeaturedUI();
+  syncMediaSession(true);
 }
-function startTick(){ if (rafId === null) rafId = requestAnimationFrame(tick); }
+function setMediaHandler(action, fn){
+  try { navigator.mediaSession.setActionHandler(action, fn); }
+  catch (e) {}
+}
+if (mediaSessionSupported()) {
+  setMediaHandler("play", mediaPlay);
+  setMediaHandler("pause", mediaPause);
+  setMediaHandler("previoustrack", function(){ mediaStep(-1); });
+  setMediaHandler("nexttrack", function(){ mediaStep(1); });
+  setMediaHandler("seekbackward", function(details){
+    mediaSeekTo(mediaPosition(mediaDuration()) -
+      ((details && details.seekOffset) || 10));
+  });
+  setMediaHandler("seekforward", function(details){
+    mediaSeekTo(mediaPosition(mediaDuration()) +
+      ((details && details.seekOffset) || 10));
+  });
+  setMediaHandler("seekto", function(details){
+    if (details && typeof details.seekTime === "number")
+      mediaSeekTo(details.seekTime);
+  });
+}
+/* Tab didelikno / layar mati: audio <audio> biasa tetep
+   muni nang background (Media Session sing njaga
+   notification-e), RAF/timeupdate mandheg dithrottle —
+   posisi pungkasan dikirim sek ben Chrome ngekstrapolasi.
+   Bali maneh nang ngarep: analyser diuripno maneh
+   (context-e iso kesuspend nang background, nanging
+   iku mung tap thunder, dudu output audio), loop
+   thunder/detik mlaku maneh, UI + posisi disync. */
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) { syncMediaSession(true); return; }
+  if (intendedPlaying && !audio.ended) {
+    ensureAnalyser();
+    startTick();
+    startBolt();
+  }
+  syncProgress();
+  syncMediaSession(true);
+});
 
 /* ---------- DYNAMIC ISLAND PLAYER ----------
    Siji state karo audio sing padha (hero / player
@@ -2613,17 +2987,19 @@ function scheduleIslandHide(delay){
     }, reduceMotion ? 0 : 520);
   }, delay || 4000); /* pause: ngenteni 4 detik, banjur ilang dewe */
 }
+var islandContentRow = null;
 function updateIslandContent(){
-  if (!activeRow) return;
+  if (!activeRow || islandContentRow === activeRow) return;
+  islandContentRow = activeRow;
   var title = activeRow.getAttribute("data-title");
   if (islandTitle.textContent !== title) islandTitle.textContent = title;
-  var romaji = activeRow.querySelector(".t-romaji");
+  var romaji = rowEls(activeRow).romaji;
   /* romaji wae + ORU: "KAWARANAI RIZUMU — 居る (ORU)"
      kedawan gawe pill, kepotong ellipsis nang mobile */
   var sub = romaji
     ? romaji.textContent.split(" — ")[0] + " — ORU" : "ORU";
   if (islandSub.textContent !== sub) islandSub.textContent = sub;
-  var thumb = activeRow.querySelector(".thumb");
+  var thumb = rowEls(activeRow).thumb;
   if (thumb && islandCover.getAttribute("src") !== thumb.getAttribute("src"))
     islandCover.src = thumb.getAttribute("src");
   /* ganti lagu pas lirik mbukak: isi sheet melu ganti */
@@ -2659,9 +3035,12 @@ function updateIslandProgress(){
     ? fmt(pos) : fmt(pos) + " / " + fmt(dur);
   if (islandTime.textContent !== label) islandTime.textContent = label;
   if (!islandSeeking)
-    islandSeek.value = dur ? Math.round(pos / dur * 1000) : 0;
-  islandSeek.style.setProperty("--isl-pct",
-    (dur ? pos / dur * 100 : 0) + "%");
+    setInputValue(islandSeek, dur ? Math.round(pos / dur * 1000) : 0);
+  var islPct = Math.round((dur ? pos / dur * 100 : 0) * 10) / 10;
+  if (islPct !== updateIslandProgress._pct) {
+    updateIslandProgress._pct = islPct;
+    islandSeek.style.setProperty("--isl-pct", islPct + "%");
+  }
   var curLabel = fmt(pos), durLabel = fmt(dur);
   if (islandProgCur.textContent !== curLabel)
     islandProgCur.textContent = curLabel;
@@ -2685,7 +3064,9 @@ function updateIslandBeat(){
     var energy = (typeof boltEnergyEnv === "number") ? boltEnergyEnv : 0;
     drive = Math.max(beat, Math.min(1, energy) * 0.8);
   }
-  drive = Math.round(drive * 1000) / 1000;
+  /* dikuantisasi 0.02: dhuwur eq bedane ora ketok,
+     style write saben frame mudhun akeh */
+  drive = Math.round(drive * 50) / 50;
   if (drive === islandBeatShown) return;
   islandBeatShown = drive;
   island.style.setProperty("--isl-beat", String(drive));
@@ -2847,10 +3228,12 @@ function islandLineRomaji(line){
 }
 function syncIslandRomajiBtn(){
   island.classList.toggle("show-romaji", islandShowRomaji);
-  islandRomajiBtn.setAttribute("aria-pressed",
-    islandShowRomaji ? "true" : "false");
-  islandRomajiBtn.setAttribute("aria-label",
-    t(islandShowRomaji ? "hideRomaji" : "showRomaji"));
+  var pressed = islandShowRomaji ? "true" : "false";
+  if (islandRomajiBtn.getAttribute("aria-pressed") !== pressed)
+    islandRomajiBtn.setAttribute("aria-pressed", pressed);
+  var label = t(islandShowRomaji ? "hideRomaji" : "showRomaji");
+  if (islandRomajiBtn.getAttribute("aria-label") !== label)
+    islandRomajiBtn.setAttribute("aria-label", label);
 }
 islandRomajiBtn.addEventListener("click", function(e){
   e.stopPropagation();
@@ -3035,8 +3418,9 @@ islandSeek.addEventListener("blur", function(){
 function syncIsland(){
   updateIslandContent();
   updateIslandProgress();
-  islandGrip.setAttribute("aria-label",
-    t(islandLyricsOpen ? "hideLyrics" : "showLyrics"));
+  var gripLabel = t(islandLyricsOpen ? "hideLyrics" : "showLyrics");
+  if (islandGrip.getAttribute("aria-label") !== gripLabel)
+    islandGrip.setAttribute("aria-label", gripLabel);
   syncIslandRomajiBtn(); /* label romaji melu basa */
   var playing = intendedPlaying && !audio.ended;
   if (!playing) updateIslandBeat(); /* pause: eq bali rata */
@@ -3324,6 +3708,9 @@ ensureBtnThunder(playBtn);
 trackRows.forEach(function(row){
   ensureBtnThunder(row.querySelector(".track-play"));
 });
+/* metadata + thumbnail Kawaranai wes siap teko awal
+   (playbackState "none" nganti user play tenan) */
+syncMediaSession(true);
 
 /* featured player + hero always mean Kawaranai: if another track is
    playing, they switch back to it instead of pausing that track */
@@ -3395,6 +3782,8 @@ audio.addEventListener("canplay", applyPendingSeek);
 audio.addEventListener("playing", function(){
   actualPlaying = true;
   intendedPlaying = true;
+  ensureAnalyser(); /* tap thunder: coba maneh nek durung kasil; output tetep <audio> */
+  syncMediaSession(true);
   everPlayedBases[currentBase] = true; /* wes tau played */
   /* streaming network wes tenan muni: file OGG lengkap
      disimpen nang IndexedDB nang background gawe play
@@ -3543,7 +3932,7 @@ seek.addEventListener("change", function(){
    Song tanpa efek. */
 var audioCtx = null, analyser = null, freqData = null, waveData = null;
 var boltGain = 1, fluxAvg = 0, prevFreq = null, lastBeatFrame = -1,
-    boltRaf = null, boltFrame = 0;
+    boltFrame = 0;
 /* envelope beat: munggah cepet pas onset, mudhun alus —
    iki sing ngobahno wave, dudu sine gawean */
 var boltBeatEnv = 0;
@@ -3565,35 +3954,108 @@ function markBoltPlayed(){ playedBases[currentBase] = true; }
 function clearBoltPlayed(base){ delete playedBases[base]; }
 
 
+/* Analyser mung TAP, dudu dalan output: audio dijupuk
+   nganggo captureStream() dadi MediaStreamSource sing
+   mlebu analyser banjur gain 0 (meneng, mung ben graph-e
+   tetep dipull). Output <audio> dhewe ora tau dijupuk
+   alih — BEDA karo createMediaElementSource, sing
+   mindhah kabeh output mlebu Web Audio: nang Android
+   Chrome AudioContext kesuspend pas tab didelikno /
+   layar mati, lan audio sing liwat kono melu mandheg /
+   meneng, background playback rusak. Kanthi tap iki,
+   context kesuspend nang background mung nggawe
+   thunder/beatwave meneng (ora ketok uga), dene lagu
+   tetep muni teko <audio> + Media Session; bali nang
+   ngarep context diresume lan thunder urip maneh.
+   Browser tanpa captureStream: analyser ditinggal
+   meneng (wave rata) tinimbang njupuk alih output lan
+   ngrusak background — audio + notification tetep
+   mlaku nang endi wae. */
+var analyserTapStream = null, analyserSource = null;
+var analyserSilentGain = null;
+function makeAnalyserNode(){
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.58;
+  analyser.minDecibels = -90;
+  analyser.maxDecibels = -18;
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+  prevFreq = new Uint8Array(analyser.frequencyBinCount);
+  waveData = new Uint8Array(analyser.fftSize);
+  waveData.fill(128);
+}
+function connectAnalyserTap(){
+  var capture = audio.captureStream || audio.mozCaptureStream;
+  if (!capture) return false;
+  var stream = capture.call(audio);
+  if (!stream || !stream.getAudioTracks().length) return false;
+  analyserTapStream = stream;
+  analyserSource = audioCtx.createMediaStreamSource(stream);
+  analyserSource.connect(analyser);
+  if (!analyserSilentGain) {
+    analyserSilentGain = audioCtx.createGain();
+    analyserSilentGain.gain.value = 0; /* tap meneng, ora dobel muni */
+    analyser.connect(analyserSilentGain);
+    analyserSilentGain.connect(audioCtx.destination);
+  }
+  return true;
+}
+function resumeAnalyser(){
+  /* mung nang ngarep: nang background context pancen
+     oleh kesuspend, audio <audio> ora keganggu */
+  if (audioCtx && audioCtx.state === "suspended" &&
+      audioCtx.resume && !document.hidden)
+    audioCtx.resume().catch(function(){});
+}
 function ensureAnalyser(){
   if (audioCtx) {
-    if (audioCtx.state === "suspended" && audioCtx.resume)
-      audioCtx.resume().catch(function(){});
+    if (!analyser) {
+      /* tap durung kasil (captureStream durung ono track
+         pas metadata durung metu): coba maneh saben play */
+      try {
+        makeAnalyserNode();
+        if (!connectAnalyserTap()) analyser = null;
+      } catch (e) { analyser = null; }
+    } else if (analyserTapStream && !analyserTapStream.active) {
+      /* stream tap mati (ganti src / browser): sambung
+         ulang ben thunder tetep urip nang ngarep */
+      try { if (analyserSource) analyserSource.disconnect(); }
+      catch (e) {}
+      analyserTapStream = null; analyserSource = null;
+      try { connectAnalyserTap(); } catch (e) {}
+    }
+    resumeAnalyser();
     return;
   }
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     audioCtx = new AC();
-    var source = audioCtx.createMediaElementSource(audio);
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 2048;
-    analyser.smoothingTimeConstant = 0.58;
-    analyser.minDecibels = -90;
-    analyser.maxDecibels = -18;
-    source.connect(analyser);
-    analyser.connect(audioCtx.destination);
-    freqData = new Uint8Array(analyser.frequencyBinCount);
-    prevFreq = new Uint8Array(analyser.frequencyBinCount);
-    waveData = new Uint8Array(analyser.fftSize);
-    if (audioCtx.state === "suspended" && audioCtx.resume)
-      audioCtx.resume().catch(function(){});
+    makeAnalyserNode();
+    var tapped = false;
+    try { tapped = connectAnalyserTap(); } catch (e) { tapped = false; }
+    if (!tapped) {
+      /* tanpa captureStream ORA nganggo
+         createMediaElementSource (deloken ndhuwur) */
+      analyser = null;
+      analyserTapStream = null; analyserSource = null;
+      freqData = new Uint8Array(1024);
+      prevFreq = new Uint8Array(1024);
+      waveData = new Uint8Array(2048);
+      waveData.fill(128);
+    }
+    resumeAnalyser();
   } catch (e) { analyser = null; /* playback itself is untouched */ }
 }
 
 function makeBolt(canvas, kind, row){
-  return {canvas:canvas, ctx:canvas.getContext("2d"), kind:kind, row:row || null,
-          w:0, h:0, last:null, energy:0, seed:7};
+  var b = {canvas:canvas, ctx:canvas.getContext("2d"), kind:kind,
+           row:row || null, w:0, h:0, last:null, energy:0, seed:7};
+  /* offscreen ora digambar saben frame; mlebu layar
+     maneh digambar statis sek (posisi saiki), banjur
+     master loop nerusno live nek lagi play */
+  observeCanvasVisibility(canvas, function(){ redrawBoltStatic(b); });
+  return b;
 }
 var featuredBolt = makeBolt(document.getElementById("boltCanvas"), "featured", null);
 var rowBolts = [];
@@ -3738,39 +4200,43 @@ function strokeBolt(b, pts, progress, energy, live){
   pts.forEach(function(pt){
     maxDev = Math.max(maxDev, Math.abs(pt.y - cy));
   });
-  function trace(){
-    /* siji garis beatwave: kurva alus antar titik
-       (quadratic liwat midpoint), dudu zigzag lancip.
-       LEADING STAGNAN: titik nang px dipin persis
-       nang cy lan titik cedhake ditarik alus bali
-       nang cy (jendela 34px), dadi wates tebel-tipis
-       tetep nang tengah rel, ora melok munggah-mudhun
-       senajan garise ngebeat. */
-    var mp = pts.map(function(pt){
-      return {x: railX0 + (w ? pt.x / w : 0) * railW, y: pt.y};
+  /* Titik dipetakan + path dibangun SEPISAN (Path2D),
+     dienggo ulang kabeh lapisan glow — sadurunge
+     trace() mbangun ulang path + map saben stroke
+     (6x saben bar saben frame). LEADING STAGNAN:
+     titik nang px dipin persis nang cy lan titik
+     cedhake ditarik alus bali nang cy (jendela 34px),
+     dadi wates tebel-tipis tetep nang tengah rel,
+     ora melok munggah-mudhun senajan garise ngebeat. */
+  var mp = pts.map(function(pt){
+    return {x: railX0 + (w ? pt.x / w : 0) * railW, y: pt.y};
+  });
+  if (px > railX0 && px < railX1) {
+    mp = mp.map(function(pt){
+      var f = Math.min(1, Math.abs(pt.x - px) / 34);
+      f = f * f * (3 - 2 * f); /* smoothstep */
+      f = f * f; /* zona tenang nang leading: meh rata */
+      return {x: pt.x, y: cy + (pt.y - cy) * f};
     });
-    if (px > railX0 && px < railX1) {
-      mp = mp.map(function(pt){
-        var f = Math.min(1, Math.abs(pt.x - px) / 34);
-        f = f * f * (3 - 2 * f); /* smoothstep */
-        f = f * f; /* zona tenang nang leading: meh rata */
-        return {x: pt.x, y: cy + (pt.y - cy) * f};
-      });
-      var at = mp.length;
-      for (var k = 0; k < mp.length; k++)
-        if (mp[k].x > px) { at = k; break; }
-      mp.splice(at, 0, {x: px, y: cy});
-    }
-    ctx.beginPath();
+    var at = mp.length;
+    for (var k = 0; k < mp.length; k++)
+      if (mp[k].x > px) { at = k; break; }
+    mp.splice(at, 0, {x: px, y: cy});
+  }
+  var boltPath = window.Path2D ? new Path2D() : null;
+  function trace(){
+    var target = boltPath || ctx;
+    if (!boltPath) ctx.beginPath();
     if (!mp.length) return;
-    ctx.moveTo(mp[0].x, mp[0].y);
+    target.moveTo(mp[0].x, mp[0].y);
     for (var j = 1; j < mp.length - 1; j++) {
       var mx = (mp[j].x + mp[j + 1].x) / 2;
       var my = (mp[j].y + mp[j + 1].y) / 2;
-      ctx.quadraticCurveTo(mp[j].x, mp[j].y, mx, my);
+      target.quadraticCurveTo(mp[j].x, mp[j].y, mx, my);
     }
-    ctx.lineTo(mp[mp.length - 1].x, mp[mp.length - 1].y);
+    target.lineTo(mp[mp.length - 1].x, mp[mp.length - 1].y);
   }
+  trace();
   function wave(alpha, width){
     /* THUNDER PETIR HALUS KAYA BUTTON, NATURAL:
        SIJI filamen nang garis beatwave dhewe, glow-e
@@ -3784,29 +4250,31 @@ function strokeBolt(b, pts, progress, energy, live){
        stopped. Ora ono fire/pentolan. Background gray
        mung nang unplayed lan tipis 1.5px tanpa shadow;
        played ora ono background — glow mung nang
-       filamen progress-e dhewe. */
+       filamen progress-e dhewe.
+       Glow saiki lapisan stroke redup tanpa
+       shadowBlur: warna/alpha/ambane padha karo
+       sadurunge, ditambah siji halo njaba luwih amba
+       luwih redup ngganti sebaran blur-e — rupane
+       padha, nanging ora ono blur pass saben stroke. */
     ctx.globalAlpha = alpha;
-    ctx.shadowColor = "rgba(" + pal.glow + ",.9)";
-    /* halo njaba: glow amba, alus, redup */
-    trace();
+    ctx.shadowBlur = 0;
+    /* halo njaba: ngganti sebaran shadowBlur lawas */
+    ctx.strokeStyle = "rgba(" + pal.glow + "," + (0.045 + e * 0.035) + ")";
+    ctx.lineWidth = width + 11 + e * 5;
+    if (boltPath) ctx.stroke(boltPath); else { trace(); ctx.stroke(); }
+    /* glow amba, alus, redup */
     ctx.strokeStyle = "rgba(" + pal.glow + "," + (0.10 + e * 0.08) + ")";
     ctx.lineWidth = width + 5 + e * 3;
-    ctx.shadowBlur = 12 + e * 10;
-    ctx.stroke();
+    if (boltPath) ctx.stroke(boltPath); else { trace(); ctx.stroke(); }
     /* glow cedhak filamen */
-    trace();
     ctx.strokeStyle = "rgba(" + pal.glow + "," + (0.28 + e * 0.18) + ")";
     ctx.lineWidth = width + 2;
-    ctx.shadowBlur = 8 + e * 8;
-    ctx.stroke();
+    if (boltPath) ctx.stroke(boltPath); else { trace(); ctx.stroke(); }
     /* filamen petir-e dhewe: padhet, tengah tetep
        warna button (ora putih) */
-    trace();
     ctx.strokeStyle = pal.core;
     ctx.lineWidth = width;
-    ctx.shadowBlur = 6 + e * 7;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
+    if (boltPath) ctx.stroke(boltPath); else { trace(); ctx.stroke(); }
     ctx.globalAlpha = 1;
   }
   if (!empty && maxDev > 0.6) {
@@ -3853,10 +4321,11 @@ function drawBoltFlat(b){
   /* durung play / rampung: garis gray tipis unplayed tok, ora ono pentolan */
   var pts = [{x: 0, y: b.h / 2}, {x: b.w, y: b.h / 2}];
   rememberBolt(b, pts, 0.15);
-  strokeBolt(b, pts, boltProgress(b), 0.15, false);
+  if (isCanvasVisible(b.canvas))
+    strokeBolt(b, pts, boltProgress(b), 0.15, false);
 }
 function redrawBoltStatic(b){
-  if (!b.w) return;
+  if (!b.w || !isCanvasVisible(b.canvas)) return;
   if (!b.last) { drawBoltFlat(b); return; }
   var pts = b.last.map(function(pt){
     return {x: pt.u * b.w, y: b.h / 2 + pt.v * b.h};
@@ -3890,13 +4359,14 @@ function refreshBoltStatic(){
   if (rb) redrawBoltStatic(rb);
   if (audio.paused || audio.ended) redrawBoltStatic(activeBolt());
 }
-function drawBoltLive(b){
-  if (!b.w) return;
+var lastBeatResult = {synth:true, energy:0, beat:0};
+function computeBeatFrame(){
+  if (boltFrame === lastBeatFrame) return lastBeatResult;
   /* a suspended context (autoplay policy / iOS) would feed the
      analyser silence and freeze the wave flat while the song
      plays: keep asking it to resume */
   if (audioCtx && audioCtx.state === "suspended" &&
-      boltFrame % 45 === 0 && audioCtx.resume)
+      boltFrame % 45 === 0 && audioCtx.resume && !document.hidden)
     audioCtx.resume().catch(function(){});
   var liveData = !!analyser;
   if (liveData) {
@@ -3927,7 +4397,7 @@ function drawBoltLive(b){
      the beat with a zero flux against itself. */
   var beat = 0, energy = 0;
   var synth = !liveData || peak < 0.012;
-  if (boltFrame !== lastBeatFrame) {
+  {
     lastBeatFrame = boltFrame;
     var targetGain = Math.max(0.55,
       Math.min(4.5, 0.82 / Math.max(peak, 0.07)));
@@ -3961,6 +4431,16 @@ function drawBoltLive(b){
     if (boltBeatEnv < 0.01) boltBeatEnv = 0;
     boltEnergyEnv = energy; /* tombol melu energi audio iki */
   }
+  lastBeatResult = {synth:synth, energy:energy, beat:beat};
+  return lastBeatResult;
+}
+function drawBoltLive(b, frame, first){
+  if (!b.w || !isCanvasVisible(b.canvas)) return;
+  frame = frame || computeBeatFrame();
+  var synth = frame.synth;
+  /* bar kapindho (row Kawaranai) tetep nganggo energy 0
+     kaya sadurunge, ben glow-e ora owah */
+  var energy = first ? frame.energy : 0;
   /* THUNDER SMOOTH KAYA BUTTON, NANGING MELU BEAT
      TENAN, ORA ANIMASI DEWE: ora ono sine/phase
      wektu gawean nang kene. Bentuke garis teko
@@ -3984,7 +4464,7 @@ function drawBoltLive(b){
   var beatScale = 0.3 + 0.7 *
       Math.max(boltBeatEnv, Math.min(1, energy) * 0.8);
   var pts = [];
-  for (i = 0; i <= seg; i++) {
+  for (var i = 0; i <= seg; i++) {
     var t = i / seg, val = 0;
     if (!synth) {
       /* sampel waveform tenan, dihalusno sithik
@@ -4016,23 +4496,27 @@ function drawBoltLive(b){
   strokeBolt(b, pts, boltProgress(b),
              Math.max(energy, boltBeatEnv), true);
 }
-function boltLoop(){
-  var now = performance.now();
+/* Siji langkah thunder nang master rAF (frameLoop):
+   loading metadata / buffering thunder biru spinning,
+   muni thunder beat, flash fadeout. Beat diitung
+   sepisan saben frame senajan bar-e offscreen (EQ
+   island + button isih butuh), nanging bar/button
+   sing offscreen ora digambar. */
+function boltFrameStep(now){
+  now = (typeof now === "number") ? now : performance.now();
   if (flashUntil && now >= flashUntil) {
     cancelFlash(); /* flash fadeout rampung */
     if (!intendedPlaying) refreshButtonStates();
   }
-  /* loop jalan teko klik play: loading metadata /
-     buffering thunder biru spinning, muni thunder beat,
-     flash fadeout. Pause/rampung loop mandheg. */
-  if (!intendedPlaying && !flashActive()) {
-    boltRaf = null; return;
-  }
+  if (!intendedPlaying && !flashActive()) return;
   boltFrame++;
   if (actualPlaying && !audio.paused && !audio.ended) {
-    drawBoltLive(activeBolt());
+    var frame = computeBeatFrame();
+    var ab = activeBolt();
+    drawBoltLive(ab, frame, true);
     var rb = featuredRowBolt();
-    if (rb && isFeaturedCurrent() && rb !== activeBolt()) drawBoltLive(rb);
+    if (rb && isFeaturedCurrent() && rb !== ab)
+      drawBoltLive(rb, frame, false);
   }
   updateIslandBeat(); /* bar eq island melu beat frame iki */
   if (intendedPlaying) drawPlayingBtnThunder(now);
@@ -4043,7 +4527,6 @@ function boltLoop(){
       drawBtnThunder(el, "flash", now, !intendedPlaying);
     });
   }
-  boltRaf = requestAnimationFrame(boltLoop);
 }
 function startBolt(){
   if (reduceMotion) {
@@ -4051,40 +4534,73 @@ function startBolt(){
     if (intendedPlaying) drawPlayingBtnThunder(); /* statis */
     return;
   }
-  if (boltRaf === null) boltRaf = requestAnimationFrame(boltLoop);
+  ensureFrameLoop(); /* master rAF sing padha karo progress */
 }
 function stopBolt(){
-  if (boltRaf !== null) cancelAnimationFrame(boltRaf);
-  boltRaf = null;
+  /* pause/rampung: master loop mandheg pisan nek
+     progress uga ora mlaku; nek audio isih muni,
+     loop tetep gawe detik/progress wae */
+  if ((audio.paused || audio.ended) && frameRaf !== null) {
+    cancelAnimationFrame(frameRaf);
+    frameRaf = null;
+  }
 }
 /* fit the backing store to the device: CSS size (vw/svh-clamped)
    times devicePixelRatio, refit whenever the bar's box changes */
-function resizeBolt(b){
-  var rect = b.canvas.getBoundingClientRect();
+function resizeBolt(b, rect){
+  if (!rect) rect = b.canvas.getBoundingClientRect();
   if (rect.width < 4 || rect.height < 4) return;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  var dpr = canvasDpr(); /* mobile 1.5 / desktop 2, dudu 2.5 */
   var w = Math.round(rect.width), h = Math.round(rect.height);
   if (w === b.w && h === b.h && b.canvas.width === Math.round(w * dpr)) return;
   b.w = w; b.h = h;
   b.canvas.width = Math.round(w * dpr);
   b.canvas.height = Math.round(h * dpr);
   b.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!audio.paused && !audio.ended && actualPlaying && b === activeBolt()) drawBoltLive(b);
+  if (!audio.paused && !audio.ended && actualPlaying &&
+      b === activeBolt())
+    drawBoltLive(b, computeBeatFrame(), true);
   else redrawBoltStatic(b);
 }
-function resizeAllBolts(){ allBolts.forEach(resizeBolt); }
+var lastBoltResizeW = window.innerWidth;
+function resizeAllBolts(force){
+  /* resize dhuwur tok (URL bar mobile munggah-mudhun
+     pas scroll) ora ngowahi ambane canvas: skip,
+     ben scroll ora keganggu layout read + redraw */
+  if (!force && window.innerWidth === lastBoltResizeW) return;
+  lastBoltResizeW = window.innerWidth;
+  allBolts.forEach(function(b){ resizeBolt(b); });
+}
 if (window.ResizeObserver) {
-  var boltRO = new ResizeObserver(resizeAllBolts);
+  var boltByCanvas = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  allBolts.forEach(function(b){
+    if (boltByCanvas) boltByCanvas.set(b.canvas, b);
+  });
+  var boltRO = new ResizeObserver(function(entries){
+    entries.forEach(function(en){
+      var b = boltByCanvas ? boltByCanvas.get(en.target) : null;
+      if (b) resizeBolt(b, en.contentRect); /* tanpa layout read */
+    });
+  });
   allBolts.forEach(function(b){ boltRO.observe(b.canvas); });
 }
-window.addEventListener("resize", resizeAllBolts);
-window.addEventListener("orientationchange", resizeAllBolts);
+window.addEventListener("resize", function(){ resizeAllBolts(); });
+window.addEventListener("orientationchange", function(){
+  resizeAllBolts(true);
+});
 if (window.visualViewport)
-  window.visualViewport.addEventListener("resize", resizeAllBolts);
-resizeAllBolts();
+  window.visualViewport.addEventListener("resize", function(){
+    resizeAllBolts();
+  });
+resizeAllBolts(true);
 drawBoltFlat(featuredBolt);
 refreshButtonStates(); /* awal: button orange, unplayed garis gray tipis */
-window.addEventListener("resize", function(){ refreshButtonStates(); });
+var lastRefreshResizeW = window.innerWidth;
+window.addEventListener("resize", function(){
+  if (window.innerWidth === lastRefreshResizeW) return;
+  lastRefreshResizeW = window.innerWidth;
+  refreshButtonStates();
+});
 
 /* language switcher */
 function applyLanguage(next){
