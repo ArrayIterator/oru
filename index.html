@@ -1891,6 +1891,9 @@ function ensureBtnThunder(el){
       if (btnDrawnState) btnDrawnState.delete(el);
       drawBtnThunder(el, "played");
     }
+    /* mlebu layar maneh pas lagi play: master loop
+       kudu urip ben thunder-e langsung obah */
+    if (intendedPlaying && !audio.ended) ensureFrameLoop();
   });
 }
 function clearBtnThunder(el){
@@ -2433,6 +2436,14 @@ function setAudioSrc(url, kind, base){
   currentSrcKind = kind;
   loadedBase = base;
   audio.src = url;
+  /* ganti src = tap captureStream lawas mati meneng
+     nang Chrome (stream isih active nanging track-e
+     muted, beat ora tau mlebu maneh): tandhani basi
+     ben ensureAnalyser nyambung tap anyar gawe lagu
+     iki — thunder progress/button/EQ island melu
+     lagu sing lagi muni, dudu mung lagu pertama */
+  if (typeof markAnalyserTapStale === "function")
+    markAnalyserTapStale();
   if (oldUrl && oldUrl !== url) {
     try { URL.revokeObjectURL(oldUrl); } catch (e) {}
   }
@@ -2879,8 +2890,14 @@ if (mediaSessionSupported()) {
    (context-e iso kesuspend nang background, nanging
    iku mung tap thunder, dudu output audio), loop
    thunder/detik mlaku maneh, UI + posisi disync. */
-document.addEventListener("visibilitychange", function(){
-  if (document.hidden) { syncMediaSession(true); return; }
+function wakePlaybackUI(){
+  /* bali nang ngarep / fokus maneh: canvas + EQ
+     island langsung urip maneh (tap disambung ulang
+     nek basi/muted, context diresume, master rAF
+     mlaku maneh). Pas hidden/ora fokus animasi
+     pancen mandheg, nanging audio + Media Session
+     tetep mlaku nang background. */
+  if (document.hidden) return;
   if (intendedPlaying && !audio.ended) {
     ensureAnalyser();
     startTick();
@@ -2888,7 +2905,13 @@ document.addEventListener("visibilitychange", function(){
   }
   syncProgress();
   syncMediaSession(true);
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) { syncMediaSession(true); return; }
+  wakePlaybackUI();
 });
+window.addEventListener("focus", wakePlaybackUI);
+window.addEventListener("pageshow", wakePlaybackUI);
 
 /* ---------- DYNAMIC ISLAND PLAYER ----------
    Siji state karo audio sing padha (hero / player
@@ -3729,6 +3752,7 @@ heroPlay.addEventListener("click", function(){
 });
 audio.addEventListener("play", function(){
   intendedPlaying = true;
+  ensureAnalyser(); /* tap basi/muted disambung ulang gawe lagu iki */
   syncFeaturedUI();
   startBolt(); /* efek wes jalan teko klik, iki nerusno */
   startTick();
@@ -3794,6 +3818,7 @@ audio.addEventListener("playing", function(){
   markBoltPlayed(); /* wave exists only from here on */
   syncFeaturedUI();
   startBolt();
+  startTick(); /* master loop urip maneh senajan tau mati */
   if (reduceMotion) drawBoltFlat(activeBolt());
 });
 audio.addEventListener("waiting", function(){
@@ -3973,6 +3998,61 @@ function clearBoltPlayed(base){ delete playedBases[base]; }
    mlaku nang endi wae. */
 var analyserTapStream = null, analyserSource = null;
 var analyserSilentGain = null;
+/* Tap captureStream gampang mati MENENG: ganti src
+   (ganti lagu / blob IndexedDB / fallback), pause,
+   utawa bali teko background iso nggawe track-e
+   muted/ended senajan stream.active isih true lan
+   audio tetep muni — beat ora mlebu, thunder
+   progress/button + EQ island lurus/meneng pas
+   lagu lagi play. Mung lagu sing pertama diputer
+   sakwise tap digawe sing efek-e mlaku. Obate:
+   tap ditandhani basi saben src ganti / track
+   mute/ended, disambung ulang nang ensureAnalyser
+   (klik play, event playing, bali nang ngarep),
+   lan watchdog meneng nang computeBeatFrame
+   nyambung ulang nek lagu muni nanging analyser
+   meneng terus. Tap tok sing diganti, output
+   <audio> + Media Session ora tau keganggu. */
+var analyserTapStale = true;
+var analyserSilentFrames = 0;
+var analyserLastRebuild = 0;
+function markAnalyserTapStale(){
+  analyserTapStale = true;
+  analyserSilentFrames = 0;
+}
+function analyserTapHealthy(){
+  if (!analyserTapStream || !analyserTapStream.active) return false;
+  var tracks = analyserTapStream.getAudioTracks
+    ? analyserTapStream.getAudioTracks() : [];
+  if (!tracks.length) return false;
+  for (var i = 0; i < tracks.length; i++) {
+    if (tracks[i].readyState === "ended") return false;
+    /* muted = meneng total senajan stream active */
+    if (tracks[i].muted) return false;
+  }
+  return true;
+}
+function disconnectAnalyserTap(){
+  var stream = analyserTapStream;
+  analyserTapStream = null;
+  try { if (analyserSource) analyserSource.disconnect(); }
+  catch (e) {}
+  analyserSource = null;
+  if (stream && stream.getTracks) {
+    stream.getTracks().forEach(function(track){
+      try { track.stop(); } catch (e) {}
+    });
+  }
+}
+function rebuildAnalyserTap(){
+  if (!audioCtx || !analyser) return false;
+  disconnectAnalyserTap();
+  analyserLastRebuild = Date.now();
+  var ok = false;
+  try { ok = connectAnalyserTap(); } catch (e) { ok = false; }
+  if (!ok) analyserTapStale = true; /* coba maneh play/playing sabanjure */
+  return ok;
+}
 function makeAnalyserNode(){
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = 2048;
@@ -3998,14 +4078,54 @@ function connectAnalyserTap(){
     analyser.connect(analyserSilentGain);
     analyserSilentGain.connect(audioCtx.destination);
   }
+  /* track mute/ended (ganti src, pause, background):
+     tandhani basi ben play sabanjure nyambung ulang,
+     ora ngenteni stream.active dadi false */
+  stream.getAudioTracks().forEach(function(track){
+    if (!track.addEventListener) return;
+    var stale = function(){
+      if (analyserTapStream === stream) markAnalyserTapStale();
+    };
+    track.addEventListener("mute", stale);
+    track.addEventListener("ended", stale);
+  });
+  analyserTapStale = false;
+  analyserSilentFrames = 0;
+  analyserLastRebuild = Date.now();
   return true;
 }
 function resumeAnalyser(){
   /* mung nang ngarep: nang background context pancen
-     oleh kesuspend, audio <audio> ora keganggu */
-  if (audioCtx && audioCtx.state === "suspended" &&
+     oleh kesuspend, audio <audio> ora keganggu.
+     "interrupted" (Safari) uga kudu diresume, dudu
+     mung "suspended" */
+  if (audioCtx && audioCtx.state !== "running" &&
+      audioCtx.state !== "closed" &&
       audioCtx.resume && !document.hidden)
     audioCtx.resume().catch(function(){});
+}
+/* Lagu tenan muni nanging analyser meneng terus
+   (~1,25 dtk frame synth berturut-turut): tap-e
+   mati meneng — sambung ulang + resume context.
+   Dithrottle 2,5 dtk; intro lagu sing pancen sepi
+   mung micu sambung ulang tap meneng, ora ono
+   swara/visual sing owah, lan beat asli langsung
+   mlebu maneh sakwise tap anyar urip. */
+function analyserSilenceWatchdog(synth){
+  if (!synth) { analyserSilentFrames = 0; return; }
+  if (!actualPlaying || audio.paused || audio.ended ||
+      audio.muted || !(audio.volume > 0) || document.hidden) {
+    analyserSilentFrames = 0;
+    return;
+  }
+  if (!(audio.captureStream || audio.mozCaptureStream)) return;
+  analyserSilentFrames++;
+  if (analyserSilentFrames < 75 ||
+      Date.now() - analyserLastRebuild < 2500) return;
+  analyserSilentFrames = 0;
+  resumeAnalyser();
+  if (analyser) rebuildAnalyserTap();
+  else ensureAnalyser();
 }
 function ensureAnalyser(){
   if (audioCtx) {
@@ -4014,15 +4134,16 @@ function ensureAnalyser(){
          pas metadata durung metu): coba maneh saben play */
       try {
         makeAnalyserNode();
-        if (!connectAnalyserTap()) analyser = null;
-      } catch (e) { analyser = null; }
-    } else if (analyserTapStream && !analyserTapStream.active) {
-      /* stream tap mati (ganti src / browser): sambung
-         ulang ben thunder tetep urip nang ngarep */
-      try { if (analyserSource) analyserSource.disconnect(); }
-      catch (e) {}
-      analyserTapStream = null; analyserSource = null;
-      try { connectAnalyserTap(); } catch (e) {}
+        if (!connectAnalyserTap()) {
+          analyser = null;
+          analyserTapStale = true;
+        }
+      } catch (e) { analyser = null; analyserTapStale = true; }
+    } else if (analyserTapStale || !analyserTapHealthy()) {
+      /* tap basi/muted/ended (ganti lagu, pause/resume,
+         bali background): sambung ulang gawe lagu sing
+         saiki, ben beat melu lagu sing lagi muni */
+      rebuildAnalyserTap();
     }
     resumeAnalyser();
     return;
@@ -4031,6 +4152,12 @@ function ensureAnalyser(){
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     audioCtx = new AC();
+    /* context kesuspend/interrupted nang tengah play
+       (background, telpon mlebu): resume maneh nek
+       wes nang ngarep lan lagu isih muni */
+    audioCtx.onstatechange = function(){
+      if (intendedPlaying && !audio.ended) resumeAnalyser();
+    };
     makeAnalyserNode();
     var tapped = false;
     try { tapped = connectAnalyserTap(); } catch (e) { tapped = false; }
@@ -4039,6 +4166,7 @@ function ensureAnalyser(){
          createMediaElementSource (deloken ndhuwur) */
       analyser = null;
       analyserTapStream = null; analyserSource = null;
+      analyserTapStale = true;
       freqData = new Uint8Array(1024);
       prevFreq = new Uint8Array(1024);
       waveData = new Uint8Array(2048);
@@ -4054,7 +4182,12 @@ function makeBolt(canvas, kind, row){
   /* offscreen ora digambar saben frame; mlebu layar
      maneh digambar statis sek (posisi saiki), banjur
      master loop nerusno live nek lagi play */
-  observeCanvasVisibility(canvas, function(){ redrawBoltStatic(b); });
+  observeCanvasVisibility(canvas, function(){
+    redrawBoltStatic(b);
+    /* discroll mlebu layar maneh pas lagi play:
+       master loop diuripno, frame sabanjure live */
+    if (intendedPlaying && !audio.ended) ensureFrameLoop();
+  });
   return b;
 }
 var featuredBolt = makeBolt(document.getElementById("boltCanvas"), "featured", null);
@@ -4365,7 +4498,8 @@ function computeBeatFrame(){
   /* a suspended context (autoplay policy / iOS) would feed the
      analyser silence and freeze the wave flat while the song
      plays: keep asking it to resume */
-  if (audioCtx && audioCtx.state === "suspended" &&
+  if (audioCtx && audioCtx.state !== "running" &&
+      audioCtx.state !== "closed" &&
       boltFrame % 45 === 0 && audioCtx.resume && !document.hidden)
     audioCtx.resume().catch(function(){});
   var liveData = !!analyser;
@@ -4397,6 +4531,9 @@ function computeBeatFrame(){
      the beat with a zero flux against itself. */
   var beat = 0, energy = 0;
   var synth = !liveData || peak < 0.012;
+  /* lagu muni nanging analyser meneng terus = tap
+     mati meneng: watchdog nyambung ulang tap-e */
+  analyserSilenceWatchdog(synth);
   {
     lastBeatFrame = boltFrame;
     var targetGain = Math.max(0.55,
@@ -4502,6 +4639,17 @@ function drawBoltLive(b, frame, first){
    sepisan saben frame senajan bar-e offscreen (EQ
    island + button isih butuh), nanging bar/button
    sing offscreen ora digambar. */
+function healCanvasVisibility(el){
+  /* IO tau basi (scroll cepet / layout owah) lan
+     canvas ketok nang layar nanging dianggep
+     offscreen: dicek rect-e berkala, dudu saben
+     frame, ben ora layout thrash pas scroll */
+  if (!el || isCanvasVisible(el) || !canvasVisible) return;
+  var rect = el.getBoundingClientRect();
+  if (rect.bottom >= -160 && rect.top <= window.innerHeight + 160 &&
+      rect.right >= 0 && rect.left <= window.innerWidth)
+    canvasVisible.set(el, true);
+}
 function boltFrameStep(now){
   now = (typeof now === "number") ? now : performance.now();
   if (flashUntil && now >= flashUntil) {
@@ -4513,8 +4661,13 @@ function boltFrameStep(now){
   if (actualPlaying && !audio.paused && !audio.ended) {
     var frame = computeBeatFrame();
     var ab = activeBolt();
-    drawBoltLive(ab, frame, true);
     var rb = featuredRowBolt();
+    if (boltFrame % 45 === 0) {
+      healCanvasVisibility(ab.canvas);
+      if (rb) healCanvasVisibility(rb.canvas);
+      currentEffectButtons().forEach(healCanvasVisibility);
+    }
+    drawBoltLive(ab, frame, true);
     if (rb && isFeaturedCurrent() && rb !== ab)
       drawBoltLive(rb, frame, false);
   }
