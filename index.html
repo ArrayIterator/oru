@@ -2186,6 +2186,8 @@ function seekCurrentTo(t){
   if (pendingBase || loadedBase !== currentBase) {
     pendingSeekPos = t;
     syncMediaSession(true);
+    broadcastAudioState("seek",
+      intendedPlaying && !audio.ended, t);
     return;
   }
   pendingSeekPos = (audioCanSeekTo(t) && trySetSeek(t)) ? null : t;
@@ -2195,9 +2197,13 @@ function seekCurrentTo(t){
     try { audio.preload = "auto"; } catch (e) {}
   }
   syncMediaSession(true); /* seek teko ngendi wae: posisi Chrome langsung melu */
+  broadcastAudioState("seek", intendedPlaying && !audio.ended, t);
 }
 function applyPendingSeek(){
   if (pendingSeekPos === null) return;
+  /* follower: pendingSeekPos iku posisi sync leader
+     gawe UI, dudu target seek audio lokal */
+  if (syncLeaderId && syncLeaderId !== TAB_ID) return;
   if (pendingBase || loadedBase !== currentBase) return;
   if (audioCanSeekTo(pendingSeekPos) && trySetSeek(pendingSeekPos))
     pendingSeekPos = null;
@@ -2288,6 +2294,314 @@ var cacheForceReload = {}; /* hash salah: fetch ulang kudu fresh */
 var cacheFillQueue = [], cacheFilling = null;
 var blobCheckedAt = {};
 var suppressNextPause = false; /* pause gawe ganti lagu, dudu user */
+
+/* ---------- MULTI TAB SIJI AUDIO (siji domain) ----------
+   Tab sing terakhir mencet play dadi leader lan
+   siji-sijine sing oleh muni. Leader ngirim state
+   nganggo BroadcastChannel (fallback localStorage
+   storage event nek BroadcastChannel ora ono):
+   tabId unik saben tab, lagu, playing/paused,
+   posisi currentTime float detik persis (ora
+   dibunderno), timestamp Date.now() + performance
+   time, lan seq. Dikirim pas play, ganti lagu,
+   pause, seek, ended, stop/closed, lan heartbeat
+   ±1 detik pas muni. Tab liya sing nampa langsung
+   pause (ora tau autoplay), UI-ne sync melu lagu
+   + posisi leader — posisine diekstrapolasi teko
+   timestamp ben akurat antar heartbeat — lan
+   Media Session-e dipateni ben notification ora
+   konflik. Mung leader sing oleh ngirim pause/
+   seek/heartbeat; pause mergo remote ora tau
+   dibroadcast maneh, dadi ora ono feedback loop.
+   Leader ditutup = ngirim closed/paused, tab liya
+   tetep pause lan ora muter dewe; mencet play
+   nang tab endi wae njupuk alih teko posisi sync
+   sing akurat iku. Tab anyar / bali fokus njaluk
+   state leader saiki (request) ben langsung sync. */
+var SYNC_CHANNEL_NAME = "oru-audio-sync-v1";
+var TAB_ID = (function(){
+  try {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  } catch (e) {}
+  return "tab-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 10);
+})();
+var syncChannel = null, syncSeq = 0;
+var syncLeaderId = null, syncLeaderClaimAt = 0, syncClaimAt = 0;
+var syncRemote = null, syncApplyingRemote = false;
+var syncSeenSeq = {}, syncLastSent = null, syncLastRequestAt = 0;
+function syncRowForBase(base){
+  for (var i = 0; i < trackRows.length; i++)
+    if (trackRows[i].getAttribute("data-src") === base)
+      return trackRows[i];
+  return null;
+}
+function syncCurrentPosition(){
+  if (audio.ended) return 0;
+  if (pendingSeekPos !== null &&
+      (pendingBase || loadedBase !== currentBase))
+    return pendingSeekPos;
+  if (loadedBase === currentBase && audio.src)
+    return audio.currentTime || 0;
+  if (pendingSeekPos !== null) return pendingSeekPos;
+  return isFeaturedCurrent() ? featuredPos
+    : (savedPos[currentBase] || 0);
+}
+/* posisi leader saiki tenan: float detik pas dikirim
+   + wektu sing wes liwat teko timestamp-e (mung nek
+   lagi playing), dibatesi durasi lagu */
+function syncExtrapolatedPosition(state, now){
+  var pos = state.position || 0;
+  if (state.playing)
+    pos += Math.max(0, ((now || Date.now()) - state.timestamp) / 1000);
+  var row = syncRowForBase(state.track);
+  var dur = row ? rowDur(row) : 0;
+  if (dur && isFinite(dur)) pos = Math.min(dur, pos);
+  return Math.max(0, pos);
+}
+function syncTakeoverPosition(base){
+  if (!syncRemote || syncLeaderId === TAB_ID ||
+      syncRemote.track !== base) return null;
+  return syncExtrapolatedPosition(syncRemote, Date.now());
+}
+function sendSyncMessage(msg){
+  var sent = false;
+  if (syncChannel) {
+    try { syncChannel.postMessage(msg); sent = true; }
+    catch (e) { syncChannel = null; }
+  }
+  if (!sent) {
+    /* fallback: storage event mung keprungu tab liya
+       sak domain sing padha, ora nang tab iki dewe */
+    try {
+      window.localStorage.setItem(SYNC_CHANNEL_NAME,
+        JSON.stringify(msg));
+    } catch (e) {}
+  }
+}
+function broadcastAudioState(reason, playingOverride,
+                             positionOverride, force){
+  if (syncApplyingRemote) return false;
+  var playing = (typeof playingOverride === "boolean")
+    ? playingOverride : (intendedPlaying && !audio.ended);
+  var claim = reason === "play" || reason === "track" ||
+    reason === "playing";
+  if (claim && !playing) return false;
+  /* pause/seek/heartbeat/ended/closed/state mung
+     leader sing oleh ngirim: tab follower sing
+     pause mergo remote ora oleh ngalahno leader */
+  if (!claim && syncLeaderId !== TAB_ID) return false;
+  var now = Date.now();
+  var position = (typeof positionOverride === "number" &&
+      isFinite(positionOverride))
+    ? Math.max(0, positionOverride) : syncCurrentPosition();
+  if (claim) {
+    /* claim dobel (loadTrack banjur playAudio/playing
+       event) ora nganyari wektu claim: sing menang
+       tetep mencet play sing terakhir tenan */
+    var duplicateClaim = syncLeaderId === TAB_ID && syncLastSent &&
+      syncLastSent.playing && syncLastSent.track === currentBase &&
+      now - syncLastSent.timestamp < 2000;
+    syncLeaderId = TAB_ID;
+    if (!duplicateClaim) {
+      syncClaimAt = now;
+      syncLeaderClaimAt = now;
+    }
+    syncRemote = null;
+  }
+  if (!force && reason !== "heartbeat" && reason !== "closed" &&
+      syncLastSent && syncLastSent.track === currentBase &&
+      syncLastSent.playing === playing &&
+      Math.abs(syncLastSent.position - position) < 0.08 &&
+      now - syncLastSent.timestamp < 350)
+    return true; /* pesen padha persis lagi wae dikirim */
+  var msg = {type:"state", version:1, tabId:TAB_ID, seq:++syncSeq,
+    reason:reason, track:currentBase, playing:playing,
+    position:position, timestamp:now,
+    performanceTime:(window.performance ? performance.now() : 0)};
+  syncLastSent = {track:msg.track, playing:playing,
+    position:position, timestamp:now};
+  sendSyncMessage(msg);
+  return true;
+}
+function requestSyncState(){
+  if (syncLeaderId === TAB_ID) return;
+  var now = Date.now();
+  if (now - syncLastRequestAt < 2000) return;
+  syncLastRequestAt = now;
+  sendSyncMessage({type:"request", version:1, tabId:TAB_ID,
+    seq:++syncSeq, timestamp:now,
+    performanceTime:(window.performance ? performance.now() : 0)});
+}
+function clearLocalMediaSessionForRemote(){
+  /* follower ora oleh nduwe notification dewe:
+     session dipateni + metadata dibusak, leader
+     sing nduwe notification-e. Play maneh teko
+     tab iki nguripno maneh liwat playAudio. */
+  mediaSessionStopped = true;
+  if (typeof mediaSessionSupported !== "function" ||
+      !mediaSessionSupported()) return;
+  var ms = navigator.mediaSession;
+  mediaSessionState = "none";
+  mediaSessionBase = null;
+  mediaPosShown = -1; mediaDurShown = -1; mediaRateShown = 0;
+  try { ms.playbackState = "none"; } catch (e) {}
+  try { ms.metadata = null; } catch (e) {}
+  try { if (ms.setPositionState) ms.setPositionState(); } catch (e) {}
+}
+function syncRemotePositionUI(pos){
+  /* UI follower melu posisi leader tanpa muter
+     audio lokal: pendingSeekPos dadi sumber posisi
+     gawe bar/island, savedPos gawe njupuk alih */
+  savedPos[currentBase] = pos;
+  pendingSeekPos = pos;
+  if (isFeaturedCurrent()) {
+    featuredPos = pos;
+    var fd = knownFeaturedDur();
+    if (fd) setInputValue(seek, Math.round(pos / fd * 1000));
+    setText(cur, fmt(pos));
+    if (fd) setText(dur, fmt(fd));
+    updateSeekFill();
+  }
+  if (activeRow) syncRowSeekUI(activeRow, pos, true);
+  if (typeof rowBolts !== "undefined" && rowBolts)
+    redrawBoltPairStatic();
+  if (typeof updateIslandProgress === "function")
+    updateIslandProgress();
+}
+function applyRemoteAudioState(msg){
+  if (!msg || typeof msg !== "object" || !msg.tabId ||
+      msg.tabId === TAB_ID) return; /* pesen dewe dilirwakno */
+  if (msg.type === "request") {
+    if (syncLeaderId === TAB_ID)
+      broadcastAudioState("state", undefined, undefined, true);
+    return;
+  }
+  if (msg.type !== "state") return;
+  var row = syncRowForBase(msg.track);
+  if (!row || typeof msg.playing !== "boolean" ||
+      !isFinite(msg.position) || !isFinite(msg.timestamp)) return;
+  if (typeof msg.seq === "number") {
+    if (syncSeenSeq[msg.tabId] >= msg.seq) return;
+    syncSeenSeq[msg.tabId] = msg.seq;
+  }
+  var claim = msg.reason === "play" || msg.reason === "track" ||
+    msg.reason === "playing";
+  if (syncLeaderId === TAB_ID && intendedPlaying && !audio.ended) {
+    /* lagi muni nang kene: mung play sing luwih anyar
+       sing oleh ngalahno (terakhir mencet play menang);
+       pause/seek lawas teko tab liya ora mateni */
+    if (msg.timestamp < syncClaimAt) return;
+    if (msg.timestamp === syncClaimAt && TAB_ID > msg.tabId) {
+      broadcastAudioState("state", true, null, true);
+      return;
+    }
+    if (!msg.playing) return;
+  }
+  /* paused/closed teko dudu leader = basi, dilirwakno;
+     claim sing luwih lawas teko claim leader saiki uga */
+  if (syncLeaderId && syncLeaderId !== TAB_ID &&
+      msg.tabId !== syncLeaderId && !msg.playing) return;
+  if (syncLeaderId && msg.tabId !== syncLeaderId && claim &&
+      msg.timestamp < syncLeaderClaimAt) return;
+  var leaderChanged = syncLeaderId !== msg.tabId;
+  var trackChanged = currentBase !== msg.track;
+  var wasLocalPlaying = intendedPlaying || !audio.paused ||
+    !!pendingBase;
+  syncLeaderId = msg.tabId;
+  if (claim)
+    syncLeaderClaimAt = Math.max(syncLeaderClaimAt, msg.timestamp);
+  else if (leaderChanged && msg.playing)
+    syncLeaderClaimAt = msg.timestamp;
+  syncRemote = {tabId:msg.tabId, track:msg.track,
+    playing:msg.playing, position:msg.position,
+    timestamp:msg.timestamp, reason:msg.reason || ""};
+  var pos = syncExtrapolatedPosition(syncRemote, Date.now());
+  var userSeeking = seeking || rowSeeking ||
+    (typeof islandSeeking !== "undefined" && islandSeeking);
+  syncApplyingRemote = true;
+  try {
+    /* langsung pause lokal, kalebu play sing isih
+       loading src: ora tau autoplay, ora broadcast
+       maneh (syncApplyingRemote + dudu leader) */
+    if (pendingBase) { srcToken++; pendingBase = null; }
+    playAttempt++;
+    intendedPlaying = false;
+    actualPlaying = false;
+    awaitingMetadataFlash = false;
+    cancelFlash();
+    clearBarPlaying();
+    if (!audio.paused) {
+      suppressNextPause = true; /* pause event-e ora nulis state */
+      audio.pause();
+    }
+    if (typeof stopBolt === "function") stopBolt();
+    if (trackChanged) {
+      if (loadedBase === currentBase && !audio.ended) {
+        var leaving = (pendingSeekPos !== null)
+          ? pendingSeekPos : (audio.currentTime || 0);
+        savedPos[currentBase] = leaving;
+        if (isFeaturedCurrent()) featuredPos = leaving;
+      }
+      var prevRow = activeRow;
+      currentBase = msg.track;
+      activeRow = row;
+      if (prevRow && prevRow !== row &&
+          typeof resetRow === "function") resetRow(prevRow);
+      metadataReady = (loadedBase === currentBase)
+        ? metadataReady : false;
+    }
+    if (pos > 0 || msg.playing) everPlayedBases[msg.track] = true;
+    mediaSessionStopped = true;
+    if (leaderChanged || wasLocalPlaying)
+      clearLocalMediaSessionForRemote();
+    if (!userSeeking) syncRemotePositionUI(pos);
+    /* heartbeat posisi tok ora perlu syncFeaturedUI
+       (timer ilang island ora kereset saben detik) */
+    if (trackChanged || leaderChanged || wasLocalPlaying)
+      syncFeaturedUI();
+  } finally {
+    syncApplyingRemote = false;
+  }
+}
+function syncHeartbeat(){
+  if (syncLeaderId === TAB_ID && intendedPlaying &&
+      !audio.paused && !audio.ended &&
+      Date.now() - (syncLastSent ? syncLastSent.timestamp : 0) >= 1000)
+    broadcastAudioState("heartbeat", true);
+}
+try {
+  if (window.BroadcastChannel) {
+    syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+    syncChannel.onmessage = function(e){
+      applyRemoteAudioState(e.data);
+    };
+  }
+} catch (e) { syncChannel = null; }
+window.addEventListener("storage", function(e){
+  if (e.key !== SYNC_CHANNEL_NAME || !e.newValue) return;
+  try { applyRemoteAudioState(JSON.parse(e.newValue)); }
+  catch (err) {}
+});
+window.addEventListener("pagehide", function(){
+  /* leader ditutup: tab liya sync paused, ora autoplay */
+  if (syncLeaderId === TAB_ID)
+    broadcastAudioState("closed", false);
+});
+/* siji interval entheng: heartbeat leader ±1 detik,
+   lan posisi UI follower diekstrapolasi saben
+   500ms ben progress-e mlaku alus antar heartbeat */
+setInterval(function(){
+  syncHeartbeat();
+  if (document.hidden || !syncRemote || !syncRemote.playing ||
+      syncLeaderId === TAB_ID) return;
+  if (seeking || rowSeeking ||
+      (typeof islandSeeking !== "undefined" && islandSeeking))
+    return;
+  syncRemotePositionUI(
+    syncExtrapolatedPosition(syncRemote, Date.now()));
+}, 500);
+requestSyncState(); /* tab anyar: njaluk state leader saiki */
 
 function idbAvailable(){
   return !!(window.indexedDB && window.crypto && crypto.subtle &&
@@ -2533,6 +2847,11 @@ function recheckBlobEntry(base){
   });
 }
 function playAudio(){
+  /* play maneh teko situs sakwise notification digeser
+     ilang (stop): session diuripno maneh, metadata +
+     thumbnail lagu sing muni ditulis ulang nang
+     syncMediaSession ngisor — notification metu maneh */
+  mediaSessionStopped = false;
   ensureAnalyser(); /* inside the tap, so the context may start */
   /* klik play anyar: oleh nyoba nyimpen maneh nek
      fill sadurunge gagal; play teko blob: entry
@@ -2541,6 +2860,15 @@ function playAudio(){
   recheckBlobEntry(currentBase);
   actualPlaying = false;
   intendedPlaying = true;
+  /* njupuk alih teko tab liya: miwiti teko posisi
+     leader sing diekstrapolasi akurat saiki, banjur
+     claim dadi leader anyar ben tab liya pause */
+  var takeoverPos = syncTakeoverPosition(currentBase);
+  if (takeoverPos !== null && loadedBase === currentBase &&
+      !pendingBase && audio.src)
+    seekCurrentTo(takeoverPos);
+  broadcastAudioState("play", true,
+    takeoverPos !== null ? takeoverPos : undefined);
   /* klik play efek langsung jalan: metadata durung metu
      = thunder biru spinning ngubengi border nganti metadata metu
      (banjur flash fadeout); metadata wes ono lan durung
@@ -2562,6 +2890,7 @@ function playAudio(){
     if (attempt === playAttempt && audio.paused) {
       intendedPlaying = false; actualPlaying = false;
       awaitingMetadataFlash = false; cancelFlash();
+      broadcastAudioState("pause", false);
       stopBolt();
       if (typeof rowBolts !== "undefined" && rowBolts) redrawBoltPairStatic();
       syncFeaturedUI();
@@ -2570,6 +2899,8 @@ function playAudio(){
 }
 function pauseAudio(){
   playAttempt++; /* play() sing isih pending ora oleh nguripno maneh */
+  broadcastAudioState("pause", false,
+    syncCurrentPosition());
   intendedPlaying = false;
   actualPlaying = false;
   awaitingMetadataFlash = false;
@@ -2734,6 +3065,14 @@ var MEDIA_TRACKS = {
     ["assets/o-yurushi-mukae-media.jpg", "1280x720"]]}
 };
 var mediaSessionBase = null, mediaSessionState = null;
+/* notification digeser ilang / stop teko sistem:
+   session dipateni (playbackState "none", metadata
+   dibusak) lan syncMediaSession ora oleh nguripno
+   maneh — senajan pause event, seek, utawa bali
+   fokus — nganti user play maneh teko situs
+   (playAudio / loadTrack play / mediaPlay sing
+   ngresiki flag iki). Kaya audio player wajar-e. */
+var mediaSessionStopped = false;
 var mediaPosShown = -1, mediaDurShown = -1, mediaRateShown = 0;
 function mediaSessionSupported(){
   return !!("mediaSession" in navigator && navigator.mediaSession);
@@ -2791,6 +3130,17 @@ function syncMediaSession(force){
   if (!mediaSessionSupported() ||
       typeof MEDIA_TRACKS === "undefined") return;
   var ms = navigator.mediaSession;
+  if (mediaSessionStopped) {
+    /* wes distop / notification digeser ilang: tetep
+       "none", metadata ora ditulis ulang, posisi ora
+       dikirim — notification ora metu maneh dewe.
+       Play maneh teko situs sing nguripno session. */
+    if (mediaSessionState !== "none") {
+      mediaSessionState = "none";
+      try { ms.playbackState = "none"; } catch (e) {}
+    }
+    return;
+  }
   var baseChanged = mediaSessionBase !== currentBase;
   if (baseChanged) {
     mediaSessionBase = currentBase;
@@ -2842,7 +3192,10 @@ function syncMediaSession(force){
 }
 function mediaPlay(){
   /* tombol play notification / popup Chrome: player
-     sing padha, posisi kesimpen diterusno */
+     sing padha, posisi kesimpen diterusno. Play iki
+     uga nguripno session maneh nek sakdurunge wes
+     distop / notification-e digeser ilang. */
+  mediaSessionStopped = false;
   if (pendingBase === currentBase) {
     if (!intendedPlaying && activeRow)
       loadTrack(currentBase, activeRow);
@@ -2863,6 +3216,33 @@ function mediaPause(){
   }
   pauseAudio();
   syncMediaSession(true);
+}
+function mediaStop(){
+  /* notification digeser ilang / tombol stop sistem,
+     kaya audio player wajar-e: audio pause (posisi
+     kesimpen, ora dibalekno 0:00) lan session-e
+     dipateni — playbackState "none", metadata +
+     posisi dibusak, dadine notification ilang tenan
+     lan ora muni terus nang background tanpa kontrol.
+     Flag disetel SEK sakdurunge pause, ben pause
+     event / syncFeaturedUI ora nulis metadata maneh
+     lan nguripno notification sing lagi dibusak user.
+     Play maneh teko situs ngresiki flag-e lan
+     notification metu maneh melu lagu sing muni. */
+  mediaSessionStopped = true;
+  if (pendingBase === currentBase && intendedPlaying && activeRow) {
+    loadTrack(currentBase, activeRow); /* batalno play sing isih loading */
+  } else {
+    pauseAudio();
+  }
+  if (!mediaSessionSupported()) return;
+  var ms = navigator.mediaSession;
+  mediaSessionState = "none";
+  mediaSessionBase = null; /* play sabanjure nulis metadata maneh */
+  mediaPosShown = -1; mediaDurShown = -1; mediaRateShown = 0;
+  try { ms.playbackState = "none"; } catch (e) {}
+  try { ms.metadata = null; } catch (e) {}
+  try { if (ms.setPositionState) ms.setPositionState(); } catch (e) {}
 }
 function mediaStep(dir){
   var rows = Array.prototype.slice.call(trackRows);
@@ -2899,6 +3279,9 @@ function setMediaHandler(action, fn){
 if (mediaSessionSupported()) {
   setMediaHandler("play", mediaPlay);
   setMediaHandler("pause", mediaPause);
+  /* digeser ilang / stop: pause + session dipateni,
+     ora tetep muni tanpa notification */
+  setMediaHandler("stop", mediaStop);
   setMediaHandler("previoustrack", function(){ mediaStep(-1); });
   setMediaHandler("nexttrack", function(){ mediaStep(1); });
   setMediaHandler("seekbackward", function(details){
@@ -2930,6 +3313,7 @@ function wakePlaybackUI(){
      pancen mandheg, nanging audio + Media Session
      tetep mlaku nang background. */
   if (document.hidden) return;
+  requestSyncState(); /* bali fokus: sync maneh teko leader */
   if (intendedPlaying && !audio.ended) {
     ensureAnalyser();
     startTick();
@@ -3536,8 +3920,10 @@ function loadTrack(base, row, opts){
     savedPos[base] = 0;
     if (base === FEATURED_BASE) featuredPos = 0;
     pendingSeekPos = null;
+    mediaSessionStopped = false; /* play: session urip maneh */
     intendedPlaying = true;
     awaitingMetadataFlash = true;
+    broadcastAudioState("track", true, 0);
     ensureAnalyser();
     if (row) syncRowSeekUI(row, 0);
     syncFeaturedUI();
@@ -3557,14 +3943,22 @@ function loadTrack(base, row, opts){
       cancelFlash();
       playAttempt++;
       clearBarPlaying();
+      broadcastAudioState("pause", false, savedPos[base] || 0);
       stopBolt();
       syncFeaturedUI();
       redrawBoltPairStatic();
     } else {
+      /* nerusno play sing isih loading sakwise stop:
+         session diuripno maneh, notification metu */
+      mediaSessionStopped = false;
       intendedPlaying = true;
       awaitingMetadataFlash = true;
+      broadcastAudioState("play", true,
+        pendingSeekPos !== null ? pendingSeekPos
+          : (savedPos[base] || 0));
       ensureAnalyser();
       syncFeaturedUI();
+      syncMediaSession(true);
       startBolt();
     }
     return;
@@ -3574,8 +3968,10 @@ function loadTrack(base, row, opts){
       /* prev/next notification muter bali nang lagu
          sing padha: miwiti maneh teko 0:00 lan tetep
          play, ora pause */
+      mediaSessionStopped = false; /* play: session urip maneh */
       seekCurrentTo(0);
       if (!intendedPlaying || audio.ended) playAudio();
+      broadcastAudioState("track", true, 0);
       syncProgress();
       syncFeaturedUI();
       syncMediaSession(true);
@@ -3639,6 +4035,16 @@ function loadTrack(base, row, opts){
   /* nerusno posisi kesimpen: hasil geser pas durung play,
      pause, utawa ditinggal — seek diterapno pas audio siap */
   var resumePos = isFeaturedCurrent() ? featuredPos : (savedPos[base] || 0);
+  /* njupuk alih lagu sing lagi muni nang tab liya:
+     resume teko posisi leader akurat saiki */
+  if (!startAtZero) {
+    var syncPos = syncTakeoverPosition(base);
+    if (syncPos !== null) {
+      resumePos = syncPos;
+      savedPos[base] = syncPos;
+      if (isFeaturedCurrent()) featuredPos = syncPos;
+    }
+  }
   if (resumePos > 0) pendingSeekPos = resumePos;
   if (row && !isFeaturedCurrent()) syncRowSeekUI(row, resumePos);
   if (isFeaturedCurrent()) {
@@ -3650,6 +4056,7 @@ function loadTrack(base, row, opts){
   /* efek loading langsung jalan teko klik, sakdurunge
      IndexedDB rampung dicek: thunder biru spinning
      ngubengi border nganti src kepasang + metadata metu */
+  mediaSessionStopped = false; /* play lagu anyar: session urip maneh */
   intendedPlaying = true;
   actualPlaying = false;
   ensureAnalyser(); /* nang njero tap, ben context oleh start */
@@ -3658,6 +4065,9 @@ function loadTrack(base, row, opts){
      (judhul + thumbnail), posisi melu resumePos/0:00;
      ditulis ulang maneh sakwise src kepasang + muni */
   syncMediaSession(true);
+  /* ganti lagu langsung dibroadcast sakdurunge src
+     siap: tab liya pause saiki uga, ora ngenteni */
+  broadcastAudioState("track", true, resumePos);
   if (typeof rowBolts !== "undefined" && rowBolts) redrawBoltPairStatic();
   startBolt();
   /* cek IndexedDB sek: blob terverifikasi (hash cocok,
@@ -3827,6 +4237,7 @@ heroPlay.addEventListener("click", function(){
 });
 audio.addEventListener("play", function(){
   intendedPlaying = true;
+  broadcastAudioState("playing", true, audio.currentTime || 0);
   ensureAnalyser(); /* tap basi/muted disambung ulang gawe lagu iki */
   syncFeaturedUI();
   startBolt(); /* efek wes jalan teko klik, iki nerusno */
@@ -3851,6 +4262,7 @@ audio.addEventListener("pause", function(){
   if (isFeaturedCurrent()) featuredPos = pausedPos;
   if (activeRow && loadedBase === currentBase && audio.currentTime > 0.5)
     everPlayedBases[currentBase] = true;
+  if (!audio.ended) broadcastAudioState("pause", false);
   syncFeaturedUI(); /* wes tau played: orange + thunder beku */
   if (!audio.ended) syncProgress();
 });
@@ -3885,6 +4297,7 @@ audio.addEventListener("canplay", applyPendingSeek);
 audio.addEventListener("playing", function(){
   actualPlaying = true;
   intendedPlaying = true;
+  broadcastAudioState("playing", true, audio.currentTime || 0);
   ensureAnalyser(); /* tap thunder: coba maneh nek durung kasil; output tetep <audio> */
   syncMediaSession(true);
   everPlayedBases[currentBase] = true; /* wes tau played */
@@ -3911,7 +4324,10 @@ audio.addEventListener("waiting", function(){
   if (reduceMotion) drawBoltFlat(activeBolt());
 });
 audio.addEventListener("progress", applyPendingSeek);
-audio.addEventListener("timeupdate", syncProgress);
+audio.addEventListener("timeupdate", function(){
+  syncProgress();
+  syncHeartbeat(); /* heartbeat ±1 detik, dithrottle nang njero */
+});
 audio.addEventListener("ended", function(){
   actualPlaying = false;
   intendedPlaying = false;
@@ -3929,6 +4345,7 @@ audio.addEventListener("ended", function(){
     drawBoltFlat(featuredBolt);
   }
   if (activeRow) resetRow(activeRow);
+  broadcastAudioState("ended", false, 0);
   syncFeaturedUI();
 });
 /* Error fallback urut: blob IndexedDB error = entry
@@ -4302,6 +4719,9 @@ function boltProgress(b){
     /* Kawaranai's bars: live position, or the saved one while
        another track is current (scrubbing moves both) */
     if (seeking) p = seek.value / 1000;
+    else if (isFeaturedCurrent() && pendingSeekPos !== null &&
+        featuredDur)
+      p = pendingSeekPos / featuredDur;
     else if (isFeaturedCurrent() && loadedBase === currentBase &&
         !pendingBase && audio.duration && !audio.ended)
       p = (audio.currentTime || 0) / audio.duration;
